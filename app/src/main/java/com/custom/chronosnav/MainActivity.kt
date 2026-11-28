@@ -15,11 +15,13 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 
 class MainActivity : AppCompatActivity() {
 
@@ -28,6 +30,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var scrollLog: ScrollView
     private lateinit var etC3Url: EditText
     private lateinit var webViewTci: WebView
+    private lateinit var layoutHeaderControls: LinearLayout
+    private lateinit var layoutBottomBar: LinearLayout
+    private lateinit var fabExitFullscreen: FloatingActionButton
+
+    private var isWebFullscreen = false
 
     private val prefs by lazy {
         getSharedPreferences("chronos_s3_c3_prefs", Context.MODE_PRIVATE)
@@ -49,6 +56,9 @@ class MainActivity : AppCompatActivity() {
         scrollLog = findViewById(R.id.scrollLog)
         etC3Url = findViewById(R.id.etC3Url)
         webViewTci = findViewById(R.id.webViewTci)
+        layoutHeaderControls = findViewById(R.id.layoutHeaderControls)
+        layoutBottomBar = findViewById(R.id.layoutBottomBar)
+        fabExitFullscreen = findViewById(R.id.fabExitFullscreen)
 
         val savedUrl = prefs.getString("c3_server_url", "http://192.168.4.1") ?: "http://192.168.4.1"
         etC3Url.setText(savedUrl)
@@ -87,6 +97,7 @@ class MainActivity : AppCompatActivity() {
                 prefs.edit().putString("c3_server_url", url).apply()
                 webViewTci.visibility = View.VISIBLE
                 scrollLog.visibility = View.GONE
+                setWebFullscreen(true)
                 webViewTci.loadUrl(url)
             }
         }
@@ -95,7 +106,19 @@ class MainActivity : AppCompatActivity() {
             val showWeb = webViewTci.visibility != View.VISIBLE
             webViewTci.visibility = if (showWeb) View.VISIBLE else View.GONE
             scrollLog.visibility = if (showWeb) View.GONE else View.VISIBLE
+            setWebFullscreen(showWeb)
         }
+
+        fabExitFullscreen.setOnClickListener {
+            setWebFullscreen(false)
+        }
+    }
+
+    private fun setWebFullscreen(enabled: Boolean) {
+        isWebFullscreen = enabled && webViewTci.visibility == View.VISIBLE
+        layoutHeaderControls.visibility = if (isWebFullscreen) View.GONE else View.VISIBLE
+        layoutBottomBar.visibility = if (isWebFullscreen) View.GONE else View.VISIBLE
+        fabExitFullscreen.visibility = if (isWebFullscreen) View.VISIBLE else View.GONE
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -103,6 +126,8 @@ class MainActivity : AppCompatActivity() {
         val settings = webViewTci.settings
         settings.javaScriptEnabled = true
         settings.domStorageEnabled = true
+        settings.loadWithOverviewMode = true
+        settings.useWideViewPort = true
         settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
         webViewTci.webViewClient = WebViewClient()
         webViewTci.webChromeClient = WebChromeClient()
@@ -130,6 +155,8 @@ class MainActivity : AppCompatActivity() {
     override fun onBackPressed() {
         if (webViewTci.visibility == View.VISIBLE && webViewTci.canGoBack()) {
             webViewTci.goBack()
+        } else if (isWebFullscreen) {
+            setWebFullscreen(false)
         } else {
             @Suppress("DEPRECATION")
             super.onBackPressed()
