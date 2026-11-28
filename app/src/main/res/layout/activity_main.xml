@@ -45,7 +45,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="CHRONOS S3 &amp; C3 BRIDGE"
+                        android:text="Chengpho#039"
                         android:textColor="#F0F6FC"
                         android:textSize="17sp"
                         android:textStyle="bold" />
