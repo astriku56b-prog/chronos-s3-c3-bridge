@@ -1,106 +1,205 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="16dp">
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Chronos S3 &amp; TCI C3 Bridge"
-        android:textSize="20sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/tvStatus"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="ESP32-S3 (BLE): Belum terhubung"
-        android:textSize="14sp" />
+    android:background="#0D1015">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:orientation="horizontal">
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="14dp">
 
-        <Button
-            android:id="@+id/btnNotifPerm"
-            android:layout_width="0dp"
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Izin Notif" />
+            app:cardBackgroundColor="#161B22"
+            app:cardCornerRadius="16dp"
+            app:strokeColor="#2A323D"
+            app:strokeWidth="1dp">
 
-        <Button
-            android:id="@+id/btnConnect"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_weight="1"
-            android:text="BLE S3" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="14dp">
 
-        <Button
-            android:id="@+id/btnOpenMaps"
-            android:layout_width="0dp"
+                <ImageView
+                    android:id="@+id/ivAppLogo"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="#212832"
+                    android:contentDescription="Logo Aplikasi"
+                    android:padding="6dp"
+                    android:src="@mipmap/ic_launcher" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="CHRONOS S3 &amp; C3 BRIDGE"
+                        android:textColor="#F0F6FC"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="ESP32-S3 (BLE): Belum terhubung"
+                        android:textColor="#58A6FF"
+                        android:textSize="13sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnNotifPerm"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:text="Izin Notif"
+                android:textAllCaps="false"
+                android:textSize="12sp"
+                app:backgroundTint="#21262D"
+                app:cornerRadius="12dp"
+                app:strokeColor="#30363D"
+                app:strokeWidth="1dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnConnect"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:text="BLE S3"
+                android:textAllCaps="false"
+                android:textSize="12sp"
+                app:backgroundTint="#1F6FEB"
+                app:cornerRadius="12dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnOpenMaps"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:text="Maps"
+                android:textAllCaps="false"
+                android:textSize="12sp"
+                app:backgroundTint="#238636"
+                app:cornerRadius="12dp" />
+        </LinearLayout>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            app:cardBackgroundColor="#161B22"
+            app:cardCornerRadius="16dp"
+            app:strokeColor="#2A323D"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="10dp">
+
+                <EditText
+                    android:id="@+id/etC3Url"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:background="#0D1117"
+                    android:hint="http://192.168.4.1"
+                    android:inputType="textUri"
+                    android:paddingHorizontal="12dp"
+                    android:singleLine="true"
+                    android:text="http://192.168.4.1"
+                    android:textColor="#E6EDF3"
+                    android:textColorHint="#7D8590"
+                    android:textSize="13sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnLoadC3"
+                    android:layout_width="wrap_content"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="8dp"
+                    android:text="Web C3"
+                    android:textAllCaps="false"
+                    android:textSize="12sp"
+                    app:backgroundTint="#8957E5"
+                    app:cornerRadius="12dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="10dp"
             android:layout_weight="1"
-            android:text="Maps" />
+            app:cardBackgroundColor="#161B22"
+            app:cardCornerRadius="16dp"
+            app:strokeColor="#2A323D"
+            app:strokeWidth="1dp">
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <WebView
+                    android:id="@+id/webViewTci"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="gone" />
+
+                <ScrollView
+                    android:id="@+id/scrollLog"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:padding="12dp">
+
+                    <TextView
+                        android:id="@+id/tvLog"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:text="Siap memantau navigasi Google Maps &amp; WA ke ESP32-S3..."
+                        android:textColor="#3FB950"
+                        android:textSize="12sp" />
+                </ScrollView>
+            </FrameLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnToggleView"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="10dp"
+            android:text="Tukar Tampilan: Log S3 ↔ Web Tuning C3"
+            android:textAllCaps="false"
+            android:textSize="13sp"
+            app:backgroundTint="#21262D"
+            app:cornerRadius="12dp"
+            app:strokeColor="#30363D"
+            app:strokeWidth="1dp" />
+
     </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <EditText
-            android:id="@+id/etC3Url"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:hint="URL Web Server ESP32-C3 (mis. http://192.168.4.1)"
-            android:inputType="textUri"
-            android:singleLine="true"
-            android:text="http://192.168.4.1"
-            android:textSize="13sp" />
-
-        <Button
-            android:id="@+id/btnLoadC3"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:text="Web C3" />
-    </LinearLayout>
-
-    <WebView
-        android:id="@+id/webViewTci"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="8dp"
-        android:layout_weight="1"
-        android:visibility="gone" />
-
-    <TextView
-        android:id="@+id/tvLog"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="8dp"
-        android:layout_weight="1"
-        android:background="#1E1E1E"
-        android:padding="10dp"
-        android:text="Log Navigasi Maps (S3) &amp; Notifikasi WA (S3) akan muncul di sini..."
-        android:textColor="#00FF66"
-        android:textSize="12sp" />
-
-    <Button
-        android:id="@+id/btnToggleView"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="Tampilkan / Sembunyikan Web ESP32-C3" />
-
-</LinearLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>
