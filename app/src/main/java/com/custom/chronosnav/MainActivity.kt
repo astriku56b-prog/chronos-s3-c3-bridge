@@ -1,0 +1,135 @@
+package com.custom.chronosnav
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import android.view.View
+import android.webkit.WebChromeClient
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.Button
+import android.widget.EditText
+import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var tvStatus: TextView
+    private lateinit var tvLog: TextView
+    private lateinit var etC3Url: EditText
+    private lateinit var webViewTci: WebView
+
+    private val prefs by lazy {
+        getSharedPreferences("chronos_s3_c3_prefs", Context.MODE_PRIVATE)
+    }
+
+    private val permLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) {
+        BleChronosManager.startScanAndConnect(this)
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        tvStatus = findViewById(R.id.tvStatus)
+        tvLog = findViewById(R.id.tvLog)
+        etC3Url = findViewById(R.id.etC3Url)
+        webViewTci = findViewById(R.id.webViewTci)
+
+        val savedUrl = prefs.getString("c3_server_url", "http://192.168.4.1") ?: "http://192.168.4.1"
+        etC3Url.setText(savedUrl)
+
+        setupWebView()
+
+        BleChronosManager.onStatusChanged = { status ->
+            runOnUiThread { tvStatus.text = "ESP32-S3 (BLE): $status" }
+        }
+        BleChronosManager.onLog = { msg ->
+            runOnUiThread { tvLog.text = "$msg\n${tvLog.text}".take(1800) }
+        }
+
+        findViewById<Button>(R.id.btnNotifPerm).setOnClickListener {
+            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        }
+
+        findViewById<Button>(R.id.btnConnect).setOnClickListener {
+            checkBleAndConnect()
+        }
+
+        findViewById<Button>(R.id.btnOpenMaps).setOnClickListener {
+            val intent = packageManager.getLaunchIntentForPackage("com.google.android.apps.maps")
+            if (intent != null) startActivity(intent)
+        }
+
+        findViewById<Button>(R.id.btnLoadC3).setOnClickListener {
+            val rawUrl = etC3Url.text.toString().trim()
+            if (rawUrl.isNotEmpty()) {
+                val url = if (rawUrl.startsWith("http://") || rawUrl.startsWith("https://")) {
+                    rawUrl
+                } else {
+                    "http://$rawUrl"
+                }
+                etC3Url.setText(url)
+                prefs.edit().putString("c3_server_url", url).apply()
+                webViewTci.visibility = View.VISIBLE
+                tvLog.visibility = View.GONE
+                webViewTci.loadUrl(url)
+            }
+        }
+
+        findViewById<Button>(R.id.btnToggleView).setOnClickListener {
+            val showWeb = webViewTci.visibility != View.VISIBLE
+            webViewTci.visibility = if (showWeb) View.VISIBLE else View.GONE
+            tvLog.visibility = if (showWeb) View.GONE else View.VISIBLE
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun setupWebView() {
+        val settings = webViewTci.settings
+        settings.javaScriptEnabled = true
+        settings.domStorageEnabled = true
+        settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+        webViewTci.webViewClient = WebViewClient()
+        webViewTci.webChromeClient = WebChromeClient()
+    }
+
+    private fun checkBleAndConnect() {
+        val perms = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            arrayOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
+        } else {
+            arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
+        }
+
+        val missing = perms.filter {
+            ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
+        }
+
+        if (missing.isEmpty()) {
+            BleChronosManager.startScanAndConnect(this)
+        } else {
+            permLauncher.launch(missing.toTypedArray())
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (webViewTci.visibility == View.VISIBLE && webViewTci.canGoBack()) {
+            webViewTci.goBack()
+        } else {
+            @Suppress("DEPRECATION")
+            super.onBackPressed()
+        }
+    }
+}
