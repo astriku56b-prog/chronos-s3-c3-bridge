@@ -5,6 +5,22 @@
     android:layout_height="match_parent"
     android:background="#090C10">
 
+    <!-- Gambar Background Aplikasi -->
+    <ImageView
+        android:id="@+id/ivBgImage"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="Background Aplikasi"
+        android:scaleType="centerCrop"
+        android:src="@drawable/bg_app" />
+
+    <!-- Lapisan Gelap Semi-Transparan agar Teks & Kartu Tetap Jelas -->
+    <View
+        android:id="@+id/viewBgScrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#CC090C10" />
+
     <LinearLayout
         android:id="@+id/rootContainer"
         android:layout_width="match_parent"
@@ -23,9 +39,9 @@
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardBackgroundColor="#11161D"
+                app:cardBackgroundColor="#E611161D"
                 app:cardCornerRadius="18dp"
-                app:strokeColor="#212936"
+                app:strokeColor="#2D3748"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -111,7 +127,7 @@
                     android:textAllCaps="false"
                     android:textColor="#E6EDF3"
                     android:textSize="12sp"
-                    app:backgroundTint="#161B22"
+                    app:backgroundTint="#E6161B22"
                     app:cornerRadius="12dp"
                     app:strokeColor="#30363D"
                     app:strokeWidth="1dp" />
@@ -148,9 +164,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                app:cardBackgroundColor="#11161D"
+                app:cardBackgroundColor="#E611161D"
                 app:cardCornerRadius="18dp"
-                app:strokeColor="#212936"
+                app:strokeColor="#2D3748"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -179,7 +195,7 @@
                             android:layout_width="0dp"
                             android:layout_height="42dp"
                             android:layout_weight="1"
-                            android:background="#090C10"
+                            android:background="#CC090C10"
                             android:hint="http://192.168.4.1"
                             android:inputType="textUri"
                             android:paddingHorizontal="12dp"
@@ -202,7 +218,6 @@
                             app:cornerRadius="12dp" />
                     </LinearLayout>
 
-                    <!-- Preset IP Cepat -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -223,7 +238,7 @@
                             android:textColor="#A5D6FF"
                             android:textSize="11sp"
                             app:cornerRadius="8dp"
-                            app:strokeColor="#263040" />
+                            app:strokeColor="#2D3748" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnPresetLan"
@@ -240,7 +255,7 @@
                             android:textColor="#A5D6FF"
                             android:textSize="11sp"
                             app:cornerRadius="8dp"
-                            app:strokeColor="#263040" />
+                            app:strokeColor="#2D3748" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -253,9 +268,9 @@
             android:layout_height="0dp"
             android:layout_marginTop="10dp"
             android:layout_weight="1"
-            app:cardBackgroundColor="#0D1117"
+            app:cardBackgroundColor="#E60D1117"
             app:cardCornerRadius="18dp"
-            app:strokeColor="#212936"
+            app:strokeColor="#2D3748"
             app:strokeWidth="1dp">
 
             <FrameLayout
@@ -277,7 +292,7 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="#131922"
+                        android:background="#CC131922"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingHorizontal="12dp"
@@ -341,24 +356,11 @@
                 android:textAllCaps="false"
                 android:textColor="#E6EDF3"
                 android:textSize="13sp"
-                app:backgroundTint="#161B22"
+                app:backgroundTint="#E6161B22"
                 app:cornerRadius="12dp"
                 app:strokeColor="#30363D"
                 app:strokeWidth="1dp" />
         </LinearLayout>
     </LinearLayout>
-
-    <!-- Tombol Keluar Fullscreen Web C3 -->
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/fabExitFullscreen"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_margin="20dp"
-        android:contentDescription="Keluar Fullscreen"
-        android:visibility="gone"
-        app:backgroundTint="#8957E5"
-        app:srcCompat="@android:drawable/ic_menu_close_clear_cancel"
-        app:tint="#FFFFFF" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
