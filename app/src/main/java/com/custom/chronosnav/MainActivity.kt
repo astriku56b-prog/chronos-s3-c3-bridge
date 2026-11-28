@@ -15,6 +15,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -24,6 +25,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var tvStatus: TextView
     private lateinit var tvLog: TextView
+    private lateinit var scrollLog: ScrollView
     private lateinit var etC3Url: EditText
     private lateinit var webViewTci: WebView
 
@@ -44,6 +46,7 @@ class MainActivity : AppCompatActivity() {
 
         tvStatus = findViewById(R.id.tvStatus)
         tvLog = findViewById(R.id.tvLog)
+        scrollLog = findViewById(R.id.scrollLog)
         etC3Url = findViewById(R.id.etC3Url)
         webViewTci = findViewById(R.id.webViewTci)
 
@@ -56,7 +59,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread { tvStatus.text = "ESP32-S3 (BLE): $status" }
         }
         BleChronosManager.onLog = { msg ->
-            runOnUiThread { tvLog.text = "$msg\n${tvLog.text}".take(1800) }
+            runOnUiThread { tvLog.text = "$msg\n${tvLog.text}".take(2000) }
         }
 
         findViewById<Button>(R.id.btnNotifPerm).setOnClickListener {
@@ -83,7 +86,7 @@ class MainActivity : AppCompatActivity() {
                 etC3Url.setText(url)
                 prefs.edit().putString("c3_server_url", url).apply()
                 webViewTci.visibility = View.VISIBLE
-                tvLog.visibility = View.GONE
+                scrollLog.visibility = View.GONE
                 webViewTci.loadUrl(url)
             }
         }
@@ -91,7 +94,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnToggleView).setOnClickListener {
             val showWeb = webViewTci.visibility != View.VISIBLE
             webViewTci.visibility = if (showWeb) View.VISIBLE else View.GONE
-            tvLog.visibility = if (showWeb) View.GONE else View.VISIBLE
+            scrollLog.visibility = if (showWeb) View.GONE else View.VISIBLE
         }
     }
 
