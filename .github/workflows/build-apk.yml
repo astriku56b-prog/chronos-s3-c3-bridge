@@ -12,18 +12,6 @@ jobs:
       - name: Checkout Kode
         uses: actions/checkout@v4
 
-      - name: Cek Struktur & Isi File Konfigurasi
-        run: |
-          ls -la
-          echo "--- app ---"
-          ls -la app || true
-          echo "--- settings.gradle.kts ---"
-          cat settings.gradle.kts || true
-          echo "--- build.gradle.kts (root) ---"
-          cat build.gradle.kts || true
-          echo "--- app/build.gradle.kts ---"
-          cat app/build.gradle.kts || true
-
       - name: Setup JDK 17
         uses: actions/setup-java@v4
         with:
@@ -36,14 +24,38 @@ jobs:
           gradle-version: '8.7'
           cache-disabled: true
 
-      - name: Cek Tasks & Build APK
+      - name: Pasang Logo Aplikasi Jika Ada (app/logo.png)
         run: |
-          gradle :app:tasks --all --stacktrace || true
-          gradle :app:assembleDebug --stacktrace
+          if [ -f "app/logo.png" ]; then
+            echo "Menyiapkan ikon aplikasi dari app/logo.png..."
+            mkdir -p app/src/main/res/mipmap-mdpi \
+                     app/src/main/res/mipmap-hdpi \
+                     app/src/main/res/mipmap-xhdpi \
+                     app/src/main/res/mipmap-xxhdpi \
+                     app/src/main/res/mipmap-xxxhdpi
+
+            if command -v convert >/dev/null 2>&1; then
+              convert app/logo.png -resize 48x48   app/src/main/res/mipmap-mdpi/ic_launcher.png
+              convert app/logo.png -resize 72x72   app/src/main/res/mipmap-hdpi/ic_launcher.png
+              convert app/logo.png -resize 96x96   app/src/main/res/mipmap-xhdpi/ic_launcher.png
+              convert app/logo.png -resize 144x144 app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+              convert app/logo.png -resize 192x192 app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+            else
+              cp app/logo.png app/src/main/res/mipmap-mdpi/ic_launcher.png
+              cp app/logo.png app/src/main/res/mipmap-hdpi/ic_launcher.png
+              cp app/logo.png app/src/main/res/mipmap-xhdpi/ic_launcher.png
+              cp app/logo.png app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+              cp app/logo.png app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+            fi
+          else
+            echo "app/logo.png belum ada, memakai ikon bawaan."
+          fi
+
+      - name: Build Debug APK
+        run: gradle assembleDebug --stacktrace
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
-        if: always()
         with:
           name: ChronosS3C3Bridge-debug
           path: app/build/outputs/apk/debug/app-debug.apk
