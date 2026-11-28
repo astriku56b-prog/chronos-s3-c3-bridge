@@ -5,9 +5,11 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.util.TypedValue
 import android.view.View
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
@@ -21,6 +23,7 @@ import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import com.google.android.material.card.MaterialCardView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 
 class MainActivity : AppCompatActivity() {
@@ -30,6 +33,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var scrollLog: ScrollView
     private lateinit var etC3Url: EditText
     private lateinit var webViewTci: WebView
+    private lateinit var rootContainer: LinearLayout
+    private lateinit var cardContent: MaterialCardView
     private lateinit var layoutHeaderControls: LinearLayout
     private lateinit var layoutBottomBar: LinearLayout
     private lateinit var fabExitFullscreen: FloatingActionButton
@@ -56,6 +61,8 @@ class MainActivity : AppCompatActivity() {
         scrollLog = findViewById(R.id.scrollLog)
         etC3Url = findViewById(R.id.etC3Url)
         webViewTci = findViewById(R.id.webViewTci)
+        rootContainer = findViewById(R.id.rootContainer)
+        cardContent = findViewById(R.id.cardContent)
         layoutHeaderControls = findViewById(R.id.layoutHeaderControls)
         layoutBottomBar = findViewById(R.id.layoutBottomBar)
         fabExitFullscreen = findViewById(R.id.fabExitFullscreen)
@@ -114,15 +121,43 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun dpToPx(dp: Float): Int {
+        return TypedValue.applyDimension(
+            TypedValue.COMPLEX_UNIT_DIP,
+            dp,
+            resources.displayMetrics
+        ).toInt()
+    }
+
     private fun setWebFullscreen(enabled: Boolean) {
         isWebFullscreen = enabled && webViewTci.visibility == View.VISIBLE
         layoutHeaderControls.visibility = if (isWebFullscreen) View.GONE else View.VISIBLE
         layoutBottomBar.visibility = if (isWebFullscreen) View.GONE else View.VISIBLE
         fabExitFullscreen.visibility = if (isWebFullscreen) View.VISIBLE else View.GONE
+
+        if (isWebFullscreen) {
+            rootContainer.setPadding(0, 0, 0, 0)
+            cardContent.radius = 0f
+            cardContent.strokeWidth = 0
+            (cardContent.layoutParams as? LinearLayout.LayoutParams)?.let { params ->
+                params.topMargin = 0
+                cardContent.layoutParams = params
+            }
+        } else {
+            val pad14 = dpToPx(14f)
+            rootContainer.setPadding(pad14, pad14, pad14, pad14)
+            cardContent.radius = dpToPx(16f).toFloat()
+            cardContent.strokeWidth = dpToPx(1f)
+            (cardContent.layoutParams as? LinearLayout.LayoutParams)?.let { params ->
+                params.topMargin = dpToPx(10f)
+                cardContent.layoutParams = params
+            }
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun setupWebView() {
+        webViewTci.setBackgroundColor(Color.parseColor("#0D1117"))
         val settings = webViewTci.settings
         settings.javaScriptEnabled = true
         settings.domStorageEnabled = true
