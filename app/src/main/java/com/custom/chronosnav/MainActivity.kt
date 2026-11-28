@@ -17,6 +17,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -24,7 +25,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.android.material.card.MaterialCardView
-import com.google.android.material.floatingactionbutton.FloatingActionButton
 
 class MainActivity : AppCompatActivity() {
 
@@ -39,7 +39,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var cardContent: MaterialCardView
     private lateinit var layoutHeaderControls: LinearLayout
     private lateinit var layoutBottomBar: LinearLayout
-    private lateinit var fabExitFullscreen: FloatingActionButton
+    private lateinit var ivBgImage: ImageView
+    private lateinit var viewBgScrim: View
 
     private var isWebFullscreen = false
 
@@ -69,7 +70,8 @@ class MainActivity : AppCompatActivity() {
         cardContent = findViewById(R.id.cardContent)
         layoutHeaderControls = findViewById(R.id.layoutHeaderControls)
         layoutBottomBar = findViewById(R.id.layoutBottomBar)
-        fabExitFullscreen = findViewById(R.id.fabExitFullscreen)
+        ivBgImage = findViewById(R.id.ivBgImage)
+        viewBgScrim = findViewById(R.id.viewBgScrim)
 
         val savedUrl = prefs.getString("c3_server_url", "http://192.168.4.1") ?: "http://192.168.4.1"
         etC3Url.setText(savedUrl)
@@ -122,14 +124,8 @@ class MainActivity : AppCompatActivity() {
                 val currentUrl = etC3Url.text.toString().trim().ifEmpty { "http://192.168.4.1" }
                 openC3WebView(currentUrl)
             } else {
-                webViewTci.visibility = View.GONE
-                layoutLogPanel.visibility = View.VISIBLE
-                setWebFullscreen(false)
+                exitWebToLog()
             }
-        }
-
-        fabExitFullscreen.setOnClickListener {
-            setWebFullscreen(false)
         }
     }
 
@@ -158,6 +154,12 @@ class MainActivity : AppCompatActivity() {
         webViewTci.loadUrl(url)
     }
 
+    private fun exitWebToLog() {
+        webViewTci.visibility = View.GONE
+        layoutLogPanel.visibility = View.VISIBLE
+        setWebFullscreen(false)
+    }
+
     private fun dpToPx(dp: Float): Int {
         return TypedValue.applyDimension(
             TypedValue.COMPLEX_UNIT_DIP,
@@ -170,7 +172,8 @@ class MainActivity : AppCompatActivity() {
         isWebFullscreen = enabled && webViewTci.visibility == View.VISIBLE
         layoutHeaderControls.visibility = if (isWebFullscreen) View.GONE else View.VISIBLE
         layoutBottomBar.visibility = if (isWebFullscreen) View.GONE else View.VISIBLE
-        fabExitFullscreen.visibility = if (isWebFullscreen) View.VISIBLE else View.GONE
+        ivBgImage.visibility = if (isWebFullscreen) View.GONE else View.VISIBLE
+        viewBgScrim.visibility = if (isWebFullscreen) View.GONE else View.VISIBLE
 
         if (isWebFullscreen) {
             rootContainer.setPadding(0, 0, 0, 0)
@@ -227,8 +230,8 @@ class MainActivity : AppCompatActivity() {
     override fun onBackPressed() {
         if (webViewTci.visibility == View.VISIBLE && webViewTci.canGoBack()) {
             webViewTci.goBack()
-        } else if (isWebFullscreen) {
-            setWebFullscreen(false)
+        } else if (isWebFullscreen || webViewTci.visibility == View.VISIBLE) {
+            exitWebToLog()
         } else {
             @Suppress("DEPRECATION")
             super.onBackPressed()
