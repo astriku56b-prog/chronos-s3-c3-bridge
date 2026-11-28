@@ -5,7 +5,6 @@
     android:layout_height="match_parent"
     android:background="#090C10">
 
-    <!-- Gambar Background Aplikasi -->
     <ImageView
         android:id="@+id/ivBgImage"
         android:layout_width="match_parent"
@@ -14,7 +13,6 @@
         android:scaleType="centerCrop"
         android:src="@drawable/bg_app" />
 
-    <!-- Lapisan Gelap Semi-Transparan agar Teks & Kartu Tetap Jelas -->
     <View
         android:id="@+id/viewBgScrim"
         android:layout_width="match_parent"
@@ -28,14 +26,12 @@
         android:orientation="vertical"
         android:padding="14dp">
 
-        <!-- Bagian Atas: Header + Aksi Cepat + Alamat Web C3 -->
         <LinearLayout
             android:id="@+id/layoutHeaderControls"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Kartu Identitas & Status BLE ESP32-S3 -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -80,7 +76,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:letterSpacing="0.04"
-                            android:text="CHRONOS S3 &amp; C3 BRIDGE"
+                            android:text="chengpho#039"
                             android:textColor="#F0F6FC"
                             android:textSize="16sp"
                             android:textStyle="bold" />
@@ -111,7 +107,6 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Baris Tombol Utama: Izin Notif, BLE S3, Maps -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -159,7 +154,6 @@
                     app:cornerRadius="12dp" />
             </LinearLayout>
 
-            <!-- Kartu Web Server Tuning TCI (ESP32-C3) -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -261,7 +255,6 @@
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
-        <!-- Area Konten Utama: Log / WebView -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardContent"
             android:layout_width="match_parent"
@@ -340,7 +333,6 @@
             </FrameLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Tombol Bawah -->
         <LinearLayout
             android:id="@+id/layoutBottomBar"
             android:layout_width="match_parent"
