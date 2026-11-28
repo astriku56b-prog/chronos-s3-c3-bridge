@@ -6,6 +6,7 @@
     android:background="#0D1015">
 
     <LinearLayout
+        android:id="@+id/rootContainer"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
@@ -52,7 +53,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="KUDUS SATRIA CLUB"
+                            android:text="CHRONOS S3 &amp; C3 BRIDGE"
                             android:textColor="#F0F6FC"
                             android:textSize="17sp"
                             android:textStyle="bold" />
@@ -165,7 +166,7 @@
             android:layout_height="0dp"
             android:layout_marginTop="10dp"
             android:layout_weight="1"
-            app:cardBackgroundColor="#161B22"
+            app:cardBackgroundColor="#0D1117"
             app:cardCornerRadius="16dp"
             app:strokeColor="#2A323D"
             app:strokeWidth="1dp">
