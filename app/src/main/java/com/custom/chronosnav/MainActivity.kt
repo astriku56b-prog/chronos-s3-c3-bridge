@@ -29,8 +29,10 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton
 class MainActivity : AppCompatActivity() {
 
     private lateinit var tvStatus: TextView
+    private lateinit var viewBleDot: View
     private lateinit var tvLog: TextView
     private lateinit var scrollLog: ScrollView
+    private lateinit var layoutLogPanel: LinearLayout
     private lateinit var etC3Url: EditText
     private lateinit var webViewTci: WebView
     private lateinit var rootContainer: LinearLayout
@@ -57,8 +59,10 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         tvStatus = findViewById(R.id.tvStatus)
+        viewBleDot = findViewById(R.id.viewBleDot)
         tvLog = findViewById(R.id.tvLog)
         scrollLog = findViewById(R.id.scrollLog)
+        layoutLogPanel = findViewById(R.id.layoutLogPanel)
         etC3Url = findViewById(R.id.etC3Url)
         webViewTci = findViewById(R.id.webViewTci)
         rootContainer = findViewById(R.id.rootContainer)
@@ -71,12 +75,20 @@ class MainActivity : AppCompatActivity() {
         etC3Url.setText(savedUrl)
 
         setupWebView()
+        updateBleIndicator("Belum terhubung")
 
         BleChronosManager.onStatusChanged = { status ->
-            runOnUiThread { tvStatus.text = "ESP32-S3 (BLE): $status" }
+            runOnUiThread { updateBleIndicator(status) }
         }
         BleChronosManager.onLog = { msg ->
-            runOnUiThread { tvLog.text = "$msg\n${tvLog.text}".take(2000) }
+            runOnUiThread {
+                tvLog.text = "$msg\n${tvLog.text}".take(2500)
+                scrollLog.post { scrollLog.fullScroll(View.FOCUS_UP) }
+            }
+        }
+
+        findViewById<TextView>(R.id.btnClearLog).setOnClickListener {
+            tvLog.text = "Log dibersihkan."
         }
 
         findViewById<Button>(R.id.btnNotifPerm).setOnClickListener {
@@ -92,33 +104,58 @@ class MainActivity : AppCompatActivity() {
             if (intent != null) startActivity(intent)
         }
 
+        findViewById<Button>(R.id.btnPresetAp).setOnClickListener {
+            etC3Url.setText("http://192.168.4.1")
+        }
+
+        findViewById<Button>(R.id.btnPresetLan).setOnClickListener {
+            etC3Url.setText("http://192.168.1.50")
+        }
+
         findViewById<Button>(R.id.btnLoadC3).setOnClickListener {
-            val rawUrl = etC3Url.text.toString().trim()
-            if (rawUrl.isNotEmpty()) {
-                val url = if (rawUrl.startsWith("http://") || rawUrl.startsWith("https://")) {
-                    rawUrl
-                } else {
-                    "http://$rawUrl"
-                }
-                etC3Url.setText(url)
-                prefs.edit().putString("c3_server_url", url).apply()
-                webViewTci.visibility = View.VISIBLE
-                scrollLog.visibility = View.GONE
-                setWebFullscreen(true)
-                webViewTci.loadUrl(url)
-            }
+            openC3WebView(etC3Url.text.toString().trim())
         }
 
         findViewById<Button>(R.id.btnToggleView).setOnClickListener {
             val showWeb = webViewTci.visibility != View.VISIBLE
-            webViewTci.visibility = if (showWeb) View.VISIBLE else View.GONE
-            scrollLog.visibility = if (showWeb) View.GONE else View.VISIBLE
-            setWebFullscreen(showWeb)
+            if (showWeb) {
+                val currentUrl = etC3Url.text.toString().trim().ifEmpty { "http://192.168.4.1" }
+                openC3WebView(currentUrl)
+            } else {
+                webViewTci.visibility = View.GONE
+                layoutLogPanel.visibility = View.VISIBLE
+                setWebFullscreen(false)
+            }
         }
 
         fabExitFullscreen.setOnClickListener {
             setWebFullscreen(false)
         }
+    }
+
+    private fun updateBleIndicator(status: String) {
+        tvStatus.text = "ESP32-S3: $status"
+        val connected = status.startsWith("Terhubung", ignoreCase = true)
+        viewBleDot.background = ContextCompat.getDrawable(
+            this,
+            if (connected) android.R.drawable.presence_online else android.R.drawable.presence_offline
+        )
+        tvStatus.setTextColor(Color.parseColor(if (connected) "#3FB950" else "#79C0FF"))
+    }
+
+    private fun openC3WebView(rawUrl: String) {
+        if (rawUrl.isEmpty()) return
+        val url = if (rawUrl.startsWith("http://") || rawUrl.startsWith("https://")) {
+            rawUrl
+        } else {
+            "http://$rawUrl"
+        }
+        etC3Url.setText(url)
+        prefs.edit().putString("c3_server_url", url).apply()
+        webViewTci.visibility = View.VISIBLE
+        layoutLogPanel.visibility = View.GONE
+        setWebFullscreen(true)
+        webViewTci.loadUrl(url)
     }
 
     private fun dpToPx(dp: Float): Int {
@@ -146,7 +183,7 @@ class MainActivity : AppCompatActivity() {
         } else {
             val pad14 = dpToPx(14f)
             rootContainer.setPadding(pad14, pad14, pad14, pad14)
-            cardContent.radius = dpToPx(16f).toFloat()
+            cardContent.radius = dpToPx(18f).toFloat()
             cardContent.strokeWidth = dpToPx(1f)
             (cardContent.layoutParams as? LinearLayout.LayoutParams)?.let { params ->
                 params.topMargin = dpToPx(10f)
