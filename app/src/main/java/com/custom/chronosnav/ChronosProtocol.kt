@@ -19,7 +19,7 @@ object ChronosProtocol {
         val totalLen = 1 + payload.size
         val out = ByteArrayOutputStream(3 + totalLen)
         out.write(HEADER_BYTE.toInt())
-        out.write((totalLen shr 8) and 0xFF)
+        out.write((totalLen ushr 8) and 0xFF)
         out.write(totalLen and 0xFF)
         out.write(0x00)
         out.write(cmd.toInt())
@@ -120,8 +120,13 @@ object ChronosProtocol {
         conditionLabel: String
     ): ByteArray {
         val payload = ByteArrayOutputStream()
-        val tempTenths = Math.round(tempC * 10.0).toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
-        val windTenths = Math.round(windSpeedKmh * 10.0).toInt().coerceIn(0, 65535)
+        val tempTenths = Math.round(tempC * 10.0)
+            .toInt()
+            .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
+            .toShort()
+        val windTenths = Math.round(windSpeedKmh * 10.0)
+            .toInt()
+            .coerceIn(0, 65535)
 
         val buf = ByteBuffer.allocate(5).order(ByteOrder.BIG_ENDIAN)
         buf.putShort(tempTenths)
