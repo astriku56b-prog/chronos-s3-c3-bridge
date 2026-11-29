@@ -1,124 +1,134 @@
 package com.custom.chronosnav
 
 import android.graphics.Bitmap
-import android.graphics.Color
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import java.util.Calendar
 import java.util.zip.CRC32
 
 object ChronosProtocol {
 
-    fun buildTimePacket(): ByteArray {
-        val cal = Calendar.getInstance()
-        val year = cal.get(Calendar.YEAR)
-        val payload = byteArrayOf(
-            0x00,
-            0x93.toByte(),
-            ((year shr 8) and 0xFF).toByte(),
-            (year and 0xFF).toByte(),
-            (cal.get(Calendar.MONTH) + 1).toByte(),
-            cal.get(Calendar.DAY_OF_MONTH).toByte(),
-            cal.get(Calendar.HOUR_OF_DAY).toByte(),
-            cal.get(Calendar.MINUTE).toByte(),
-            cal.get(Calendar.SECOND).toByte()
-        )
-        return wrapFrame(payload)
+    private const val HEADER_BYTE: Byte = 0xAB.toByte()
+    private const val CMD_NAV: Byte = 0xEF.toByte()
+    private const val CMD_ICON: Byte = 0xEE.toByte()
+    private const val CMD_NOTIFY: Byte = 0x32.toByte()
+    private const val CMD_TIME: Byte = 0x93.toByte()
+    private const val CMD_WEATHER: Byte = 0xC5.toByte()
+
+    private fun wrapPacket(cmd: Byte, payload: ByteArray): ByteArray {
+        val totalLen = 1 + payload.size
+        val out = ByteArrayOutputStream(3 + totalLen)
+        out.write(HEADER_BYTE.toInt())
+        out.write((totalLen shr 8) and 0xFF)
+        out.write(totalLen and 0xFF)
+        out.write(0x00)
+        out.write(cmd.toInt())
+        out.write(payload)
+        return out.toByteArray()
+    }
+
+    private fun writeCrc32(out: ByteArrayOutputStream, data: ByteArray) {
+        val crc = CRC32()
+        crc.update(data)
+        val value = crc.value.toInt()
+        out.write((value ushr 24) and 0xFF)
+        out.write((value ushr 16) and 0xFF)
+        out.write((value ushr 8) and 0xFF)
+        out.write(value and 0xFF)
+    }
+
+    private fun writeNullTerminatedUtf8(out: ByteArrayOutputStream, text: String) {
+        val bytes = text.toByteArray(Charsets.UTF_8)
+        out.write(bytes)
+        out.write(0x00)
     }
 
     fun buildNavigationPacket(
         active: Boolean,
-        isNav: Boolean,
+        isNavigation: Boolean,
         hasIcon: Boolean,
         distance: String,
         duration: String,
         eta: String,
         title: String,
         directions: String,
-        speed: String = ""
+        speed: String
     ): ByteArray {
-        val out = ByteArrayOutputStream()
-        out.write(0x00)
-        out.write(0xEF)
-        out.write(if (active) 1 else 0)
-        out.write(if (isNav) 1 else 0)
-        out.write(if (hasIcon) 1 else 0)
-
-        writeNullTerminated(out, distance)
-        writeNullTerminated(out, duration)
-        writeNullTerminated(out, eta)
-        writeNullTerminated(out, title)
-        writeNullTerminated(out, directions)
-        writeNullTerminated(out, speed)
-
-        return wrapFrame(out.toByteArray())
+        val payload = ByteArrayOutputStream()
+        payload.write(if (active) 0x01 else 0x00)
+        payload.write(if (isNavigation) 0x01 else 0x00)
+        payload.write(if (hasIcon) 0x01 else 0x00)
+        writeNullTerminatedUtf8(payload, distance)
+        writeNullTerminatedUtf8(payload, duration)
+        writeNullTerminatedUtf8(payload, eta)
+        writeNullTerminatedUtf8(payload, title)
+        writeNullTerminatedUtf8(payload, directions)
+        writeNullTerminatedUtf8(payload, speed)
+        return wrapPacket(CMD_NAV, payload.toByteArray())
     }
 
-    fun buildWhatsAppPacket(sender: String, message: String, timeStr: String): ByteArray {
-        val out = ByteArrayOutputStream()
-        out.write(0x00)
-        out.write(0x32)
-        writeNullTerminated(out, "WhatsApp")
-        writeNullTerminated(out, sender)
-        writeNullTerminated(out, message)
-        writeNullTerminated(out, timeStr)
-        return wrapFrame(out.toByteArray())
-    }
+    fun buildIconPacket(source: Bitmap): ByteArray {
+        val scaled = Bitmap.createScaledBitmap(source, 48, 48, true)
+        val pixels = IntArray(48 * 48)
+        scaled.getPixels(pixels, 0, 48, 0, 0, 48, 48)
 
-    fun bitmapToChronosIcon(bitmap: Bitmap): Pair<ByteArray, Long> {
-        val scaled = Bitmap.createScaledBitmap(bitmap, 48, 48, true)
-        val iconBytes = ByteArray(288)
-        var byteIndex = 0
-        var bitIndex = 0
-        var currentByte = 0
-
-        for (y in 0 until 48) {
-            for (x in 0 until 48) {
-                val pixel = scaled.getPixel(x, y)
-                val alpha = Color.alpha(pixel)
-                val luminance = (0.299 * Color.red(pixel) + 0.587 * Color.green(pixel) + 0.114 * Color.blue(pixel))
-                val isOn = alpha > 128 && luminance > 100
-
-                if (isOn) {
-                    currentByte = currentByte or (1 shl (7 - bitIndex))
-                }
-                bitIndex++
-                if (bitIndex == 8) {
-                    iconBytes[byteIndex++] = currentByte.toByte()
-                    currentByte = 0
-                    bitIndex = 0
-                }
-            }
+        val rgb565 = ByteArray(48 * 48 * 2)
+        var idx = 0
+        for (px in pixels) {
+            val r = (px ushr 16) and 0xFF
+            val g = (px ushr 8) and 0xFF
+            val b = px and 0xFF
+            val value = ((r and 0xF8) shl 8) or ((g and 0xFC) shl 3) or (b ushr 3)
+            rgb565[idx++] = ((value ushr 8) and 0xFF).toByte()
+            rgb565[idx++] = (value and 0xFF).toByte()
         }
 
-        val crc = CRC32()
-        crc.update(iconBytes)
-        return Pair(iconBytes, crc.value)
+        val payload = ByteArrayOutputStream()
+        writeCrc32(payload, rgb565)
+        payload.write(rgb565)
+        return wrapPacket(CMD_ICON, payload.toByteArray())
     }
 
-    fun buildIconPacket(iconBytes: ByteArray, crcValue: Long): ByteArray {
-        val out = ByteArrayOutputStream()
-        out.write(0x00)
-        out.write(0xEE)
-        val crcBuf = ByteBuffer.allocate(4).order(ByteOrder.BIG_ENDIAN).putInt(crcValue.toInt()).array()
-        out.write(crcBuf)
-        out.write(iconBytes)
-        return wrapFrame(out.toByteArray())
+    fun buildNotificationPacket(
+        msgId: Int,
+        timeSeconds: Int,
+        appName: String,
+        sender: String,
+        message: String
+    ): ByteArray {
+        val payload = ByteArrayOutputStream()
+        val buf = ByteBuffer.allocate(8).order(ByteOrder.BIG_ENDIAN)
+        buf.putInt(msgId)
+        buf.putInt(timeSeconds)
+        payload.write(buf.array())
+        writeNullTerminatedUtf8(payload, appName)
+        writeNullTerminatedUtf8(payload, sender)
+        writeNullTerminatedUtf8(payload, message)
+        return wrapPacket(CMD_NOTIFY, payload.toByteArray())
     }
 
-    private fun writeNullTerminated(out: ByteArrayOutputStream, text: String) {
-        out.write(text.toByteArray(Charsets.UTF_8))
-        out.write(0x00)
+    fun buildTimeSyncPacket(epochSeconds: Long): ByteArray {
+        val payload = ByteBuffer.allocate(8).order(ByteOrder.BIG_ENDIAN)
+        payload.putLong(epochSeconds)
+        return wrapPacket(CMD_TIME, payload.toByteArray())
     }
 
-    private fun wrapFrame(payload: ByteArray): ByteArray {
-        val length = payload.size
-        val frame = ByteArray(length + 3)
-        frame[0] = 0xAB.toByte()
-        frame[1] = ((length shr 8) and 0xFF).toByte()
-        frame[2] = (length and 0xFF).toByte()
-        System.arraycopy(payload, 0, frame, 3, length)
-        return frame
+    fun buildWeatherPacket(
+        tempC: Double,
+        weatherCode: Int,
+        windSpeedKmh: Double,
+        conditionLabel: String
+    ): ByteArray {
+        val payload = ByteArrayOutputStream()
+        val tempTenths = Math.round(tempC * 10.0).toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+        val windTenths = Math.round(windSpeedKmh * 10.0).toInt().coerceIn(0, 65535)
+
+        val buf = ByteBuffer.allocate(5).order(ByteOrder.BIG_ENDIAN)
+        buf.putShort(tempTenths)
+        buf.put((weatherCode and 0xFF).toByte())
+        buf.putShort(windTenths.toShort())
+        payload.write(buf.array())
+        writeNullTerminatedUtf8(payload, conditionLabel)
+        return wrapPacket(CMD_WEATHER, payload.toByteArray())
     }
 }
