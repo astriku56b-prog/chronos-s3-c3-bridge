@@ -51,6 +51,17 @@ jobs:
             echo "app/logo.png belum ada, memakai ikon bawaan."
           fi
 
+      - name: Pasang Background Aplikasi Jika Ada (app/bg.png)
+        run: |
+          if [ -f "app/bg.png" ]; then
+            echo "Menyiapkan background aplikasi dari app/bg.png..."
+            mkdir -p app/src/main/res/drawable
+            rm -f app/src/main/res/drawable/bg_app.xml
+            cp app/bg.png app/src/main/res/drawable/bg_app.png
+          else
+            echo "app/bg.png belum ada, memakai drawable bawaan."
+          fi
+
       - name: Build Debug APK
         run: gradle assembleDebug --stacktrace
 
