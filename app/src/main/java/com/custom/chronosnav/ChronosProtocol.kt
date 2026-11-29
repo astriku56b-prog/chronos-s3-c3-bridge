@@ -19,7 +19,7 @@ object ChronosProtocol {
         val totalLen = 1 + payload.size
         val out = ByteArrayOutputStream(3 + totalLen)
         out.write(HEADER_BYTE.toInt())
-        out.write((totalLen ushr 8) and 0xFF)
+        out.write((totalLen shr 8) and 0xFF)
         out.write(totalLen and 0xFF)
         out.write(0x00)
         out.write(cmd.toInt())
@@ -110,7 +110,7 @@ object ChronosProtocol {
     fun buildTimeSyncPacket(epochSeconds: Long): ByteArray {
         val payload = ByteBuffer.allocate(8).order(ByteOrder.BIG_ENDIAN)
         payload.putLong(epochSeconds)
-        return wrapPacket(CMD_TIME, payload.toByteArray())
+        return wrapPacket(CMD_TIME, payload.array())
     }
 
     fun buildWeatherPacket(
