@@ -17,7 +17,7 @@
         android:id="@+id/viewBgScrim"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#CC090C10" />
+        android:background="#55090C10" />
 
     <LinearLayout
         android:id="@+id/rootContainer"
@@ -35,7 +35,7 @@
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardBackgroundColor="#E611161D"
+                app:cardBackgroundColor="#A611161D"
                 app:cardCornerRadius="18dp"
                 app:strokeColor="#2D3748"
                 app:strokeWidth="1dp">
@@ -122,7 +122,7 @@
                     android:textAllCaps="false"
                     android:textColor="#E6EDF3"
                     android:textSize="12sp"
-                    app:backgroundTint="#E6161B22"
+                    app:backgroundTint="#BF161B22"
                     app:cornerRadius="12dp"
                     app:strokeColor="#30363D"
                     app:strokeWidth="1dp" />
@@ -158,7 +158,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                app:cardBackgroundColor="#E611161D"
+                app:cardBackgroundColor="#A611161D"
                 app:cardCornerRadius="18dp"
                 app:strokeColor="#2D3748"
                 app:strokeWidth="1dp">
@@ -189,7 +189,7 @@
                             android:layout_width="0dp"
                             android:layout_height="42dp"
                             android:layout_weight="1"
-                            android:background="#CC090C10"
+                            android:background="#99090C10"
                             android:hint="http://192.168.4.1"
                             android:inputType="textUri"
                             android:paddingHorizontal="12dp"
@@ -261,7 +261,7 @@
             android:layout_height="0dp"
             android:layout_marginTop="10dp"
             android:layout_weight="1"
-            app:cardBackgroundColor="#E60D1117"
+            app:cardBackgroundColor="#A60D1117"
             app:cardCornerRadius="18dp"
             app:strokeColor="#2D3748"
             app:strokeWidth="1dp">
@@ -285,7 +285,7 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="#CC131922"
+                        android:background="#99131922"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingHorizontal="12dp"
@@ -348,7 +348,7 @@
                 android:textAllCaps="false"
                 android:textColor="#E6EDF3"
                 android:textSize="13sp"
-                app:backgroundTint="#E6161B22"
+                app:backgroundTint="#BF161B22"
                 app:cornerRadius="12dp"
                 app:strokeColor="#30363D"
                 app:strokeWidth="1dp" />
