@@ -117,8 +117,8 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnNotifPerm"
                     android:layout_width="0dp"
-                    android:layout_height="46dp"
-                    android:layout_weight="1.15"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
                     android:text="Izin Notif"
                     android:textAllCaps="false"
                     android:textColor="#E6EDF3"
@@ -131,9 +131,9 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnConnect"
                     android:layout_width="0dp"
-                    android:layout_height="46dp"
+                    android:layout_height="44dp"
                     android:layout_marginStart="8dp"
-                    android:layout_weight="1.15"
+                    android:layout_weight="1"
                     android:text="Sambung S3"
                     android:textAllCaps="false"
                     android:textColor="#FFFFFF"
@@ -142,9 +142,27 @@
                     app:cornerRadius="12dp" />
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnToggleWa"
+                    android:layout_width="46dp"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="8dp"
+                    android:contentDescription="Toggle Notifikasi WhatsApp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:padding="0dp"
+                    android:text=""
+                    app:backgroundTint="#238636"
+                    app:cornerRadius="12dp"
+                    app:icon="@drawable/ic_wa_bubble"
+                    app:iconGravity="textStart"
+                    app:iconPadding="0dp"
+                    app:iconSize="20dp"
+                    app:iconTint="#FFFFFF" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnOpenMaps"
-                    android:layout_width="52dp"
-                    android:layout_height="46dp"
+                    android:layout_width="46dp"
+                    android:layout_height="44dp"
                     android:layout_marginStart="8dp"
                     android:contentDescription="Buka Google Maps"
                     android:insetTop="0dp"
@@ -156,44 +174,8 @@
                     app:icon="@drawable/ic_maps_pin"
                     app:iconGravity="textStart"
                     app:iconPadding="0dp"
-                    app:iconSize="22dp"
+                    app:iconSize="20dp"
                     app:iconTint="#FFFFFF" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="horizontal">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnToggleWa"
-                    android:layout_width="0dp"
-                    android:layout_height="38dp"
-                    android:layout_weight="1"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:text="Notif WA: ON"
-                    android:textAllCaps="false"
-                    android:textColor="#FFFFFF"
-                    android:textSize="11.5sp"
-                    app:backgroundTint="#1F6FEB"
-                    app:cornerRadius="10dp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnTuningMode"
-                    android:layout_width="0dp"
-                    android:layout_height="38dp"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:text="Mode Tuning"
-                    android:textAllCaps="false"
-                    android:textColor="#FFFFFF"
-                    android:textSize="11.5sp"
-                    app:backgroundTint="#8957E5"
-                    app:cornerRadius="10dp" />
             </LinearLayout>
 
             <com.google.android.material.card.MaterialCardView
@@ -211,48 +193,53 @@
                     android:orientation="vertical"
                     android:padding="12dp">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="ESP32-C3 WEB TUNING"
-                        android:textColor="#8B949E"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
-                        <EditText
-                            android:id="@+id/etC3Url"
+                        <TextView
                             android:layout_width="0dp"
-                            android:layout_height="42dp"
+                            android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:background="#99090C10"
-                            android:hint="http://192.168.4.1"
-                            android:inputType="textUri"
-                            android:paddingHorizontal="12dp"
-                            android:singleLine="true"
-                            android:text="http://192.168.4.1"
-                            android:textColor="#F0F6FC"
-                            android:textColorHint="#6E7681"
-                            android:textSize="13sp" />
+                            android:text="ESP32-C3 WEB TUNING"
+                            android:textColor="#8B949E"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
 
                         <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnLoadC3"
-                            android:layout_width="wrap_content"
-                            android:layout_height="42dp"
-                            android:layout_marginStart="8dp"
-                            android:text="Buka Web"
-                            android:textAllCaps="false"
-                            android:textColor="#FFFFFF"
-                            android:textSize="12sp"
+                            android:id="@+id/btnTuningMode"
+                            android:layout_width="40dp"
+                            android:layout_height="36dp"
+                            android:contentDescription="Mode Tuning ECU/CDI"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:padding="0dp"
+                            android:text=""
                             app:backgroundTint="#8957E5"
-                            app:cornerRadius="12dp" />
+                            app:cornerRadius="10dp"
+                            app:icon="@drawable/ic_ecu_chip"
+                            app:iconGravity="textStart"
+                            app:iconPadding="0dp"
+                            app:iconSize="20dp"
+                            app:iconTint="#FFFFFF" />
                     </LinearLayout>
+
+                    <EditText
+                        android:id="@+id/etC3Url"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:layout_marginTop="8dp"
+                        android:background="#99090C10"
+                        android:hint="http://192.168.4.1"
+                        android:inputType="textUri"
+                        android:paddingHorizontal="12dp"
+                        android:singleLine="true"
+                        android:text="http://192.168.4.1"
+                        android:textColor="#F0F6FC"
+                        android:textColorHint="#6E7681"
+                        android:textSize="13sp" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -374,27 +361,9 @@
                 </LinearLayout>
             </FrameLayout>
         </com.google.android.material.card.MaterialCardView>
-
-        <LinearLayout
-            android:id="@+id/layoutBottomBar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnToggleView"
-                android:layout_width="match_parent"
-                android:layout_height="46dp"
-                android:layout_marginTop="10dp"
-                android:text="Tukar Tampilan: Log S3 ↔ Web Tuning C3"
-                android:textAllCaps="false"
-                android:textColor="#E6EDF3"
-                android:textSize="13sp"
-                app:backgroundTint="#BF161B22"
-                app:cornerRadius="12dp"
-                app:strokeColor="#30363D"
-                app:strokeWidth="1dp" />
-        </LinearLayout>
     </LinearLayout>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
+```[cite: 4, 8, 9]
+
+Pastikan ketiga file vektor (`ic_wa_bubble.xml`, `ic_maps_pin.xml`, dan `ic_ecu_chip.xml`) berada di `app/src/main/res/drawable/` sebelum menjalankan *build*[cite: 4, 8, 9].
