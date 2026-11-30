@@ -24,6 +24,7 @@ import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 
 class MainActivity : AppCompatActivity() {
@@ -41,6 +42,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var layoutBottomBar: LinearLayout
     private lateinit var ivBgImage: ImageView
     private lateinit var viewBgScrim: View
+    private lateinit var btnToggleWa: MaterialButton
 
     private var isWebFullscreen = false
 
@@ -72,9 +74,13 @@ class MainActivity : AppCompatActivity() {
         layoutBottomBar = findViewById(R.id.layoutBottomBar)
         ivBgImage = findViewById(R.id.ivBgImage)
         viewBgScrim = findViewById(R.id.viewBgScrim)
+        btnToggleWa = findViewById(R.id.btnToggleWa)
 
         val savedUrl = prefs.getString("c3_server_url", "http://192.168.4.1") ?: "http://192.168.4.1"
         etC3Url.setText(savedUrl)
+
+        val waEnabled = prefs.getBoolean("wa_notif_enabled", true)
+        updateWaToggleUi(waEnabled)
 
         setupWebView()
         updateBleIndicator("Belum terhubung")
@@ -106,6 +112,19 @@ class MainActivity : AppCompatActivity() {
             if (intent != null) startActivity(intent)
         }
 
+        btnToggleWa.setOnClickListener {
+            val nextState = !prefs.getBoolean("wa_notif_enabled", true)
+            prefs.edit().putBoolean("wa_notif_enabled", nextState).apply()
+            updateWaToggleUi(nextState)
+            BleChronosManager.log("Notifikasi WhatsApp ke S3: ${if (nextState) "AKTIF" else "NONAKTIF"}")
+        }
+
+        findViewById<Button>(R.id.btnTuningMode).setOnClickListener {
+            val targetUrl = etC3Url.text.toString().trim()
+                .ifEmpty { prefs.getString("c3_server_url", "http://192.168.4.1") ?: "http://192.168.4.1" }
+            openC3WebView(targetUrl)
+        }
+
         findViewById<Button>(R.id.btnPresetAp).setOnClickListener {
             etC3Url.setText("http://192.168.4.1")
         }
@@ -127,6 +146,13 @@ class MainActivity : AppCompatActivity() {
                 exitWebToLog()
             }
         }
+    }
+
+    private fun updateWaToggleUi(enabled: Boolean) {
+        btnToggleWa.text = if (enabled) "Notif WA: ON" else "Notif WA: OFF"
+        btnToggleWa.backgroundTintList = android.content.res.ColorStateList.valueOf(
+            Color.parseColor(if (enabled) "#1F6FEB" else "#30363D")
+        )
     }
 
     private fun updateBleIndicator(status: String) {
