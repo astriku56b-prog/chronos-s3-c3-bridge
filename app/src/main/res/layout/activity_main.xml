@@ -364,6 +364,3 @@
     </LinearLayout>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
-```[cite: 4, 8, 9]
-
-Pastikan ketiga file vektor (`ic_wa_bubble.xml`, `ic_maps_pin.xml`, dan `ic_ecu_chip.xml`) berada di `app/src/main/res/drawable/` sebelum menjalankan *build*[cite: 4, 8, 9].
