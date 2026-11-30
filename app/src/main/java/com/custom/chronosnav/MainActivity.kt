@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -21,6 +22,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -39,7 +41,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var rootContainer: LinearLayout
     private lateinit var cardContent: MaterialCardView
     private lateinit var layoutHeaderControls: LinearLayout
-    private lateinit var layoutBottomBar: LinearLayout
     private lateinit var ivBgImage: ImageView
     private lateinit var viewBgScrim: View
     private lateinit var btnToggleWa: MaterialButton
@@ -71,7 +72,6 @@ class MainActivity : AppCompatActivity() {
         rootContainer = findViewById(R.id.rootContainer)
         cardContent = findViewById(R.id.cardContent)
         layoutHeaderControls = findViewById(R.id.layoutHeaderControls)
-        layoutBottomBar = findViewById(R.id.layoutBottomBar)
         ivBgImage = findViewById(R.id.ivBgImage)
         viewBgScrim = findViewById(R.id.viewBgScrim)
         btnToggleWa = findViewById(R.id.btnToggleWa)
@@ -116,7 +116,9 @@ class MainActivity : AppCompatActivity() {
             val nextState = !prefs.getBoolean("wa_notif_enabled", true)
             prefs.edit().putBoolean("wa_notif_enabled", nextState).apply()
             updateWaToggleUi(nextState)
-            BleChronosManager.log("Notifikasi WhatsApp ke S3: ${if (nextState) "AKTIF" else "NONAKTIF"}")
+            val label = if (nextState) "AKTIF" else "NONAKTIF"
+            Toast.makeText(this, "Notif WA: $label", Toast.LENGTH_SHORT).show()
+            BleChronosManager.log("Notifikasi WhatsApp ke S3: $label")
         }
 
         findViewById<Button>(R.id.btnTuningMode).setOnClickListener {
@@ -132,27 +134,16 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnPresetLan).setOnClickListener {
             etC3Url.setText("http://192.168.1.50")
         }
-
-        findViewById<Button>(R.id.btnLoadC3).setOnClickListener {
-            openC3WebView(etC3Url.text.toString().trim())
-        }
-
-        findViewById<Button>(R.id.btnToggleView).setOnClickListener {
-            val showWeb = webViewTci.visibility != View.VISIBLE
-            if (showWeb) {
-                val currentUrl = etC3Url.text.toString().trim().ifEmpty { "http://192.168.4.1" }
-                openC3WebView(currentUrl)
-            } else {
-                exitWebToLog()
-            }
-        }
     }
 
     private fun updateWaToggleUi(enabled: Boolean) {
-        btnToggleWa.text = if (enabled) "Notif WA: ON" else "Notif WA: OFF"
-        btnToggleWa.backgroundTintList = android.content.res.ColorStateList.valueOf(
-            Color.parseColor(if (enabled) "#1F6FEB" else "#30363D")
+        btnToggleWa.backgroundTintList = ColorStateList.valueOf(
+            Color.parseColor(if (enabled) "#238636" else "#30363D")
         )
+        btnToggleWa.iconTint = ColorStateList.valueOf(
+            Color.parseColor(if (enabled) "#FFFFFF" else "#8B949E")
+        )
+        btnToggleWa.contentDescription = if (enabled) "Notif WA Aktif" else "Notif WA Nonaktif"
     }
 
     private fun updateBleIndicator(status: String) {
@@ -197,7 +188,6 @@ class MainActivity : AppCompatActivity() {
     private fun setWebFullscreen(enabled: Boolean) {
         isWebFullscreen = enabled && webViewTci.visibility == View.VISIBLE
         layoutHeaderControls.visibility = if (isWebFullscreen) View.GONE else View.VISIBLE
-        layoutBottomBar.visibility = if (isWebFullscreen) View.GONE else View.VISIBLE
         ivBgImage.visibility = if (isWebFullscreen) View.GONE else View.VISIBLE
         viewBgScrim.visibility = if (isWebFullscreen) View.GONE else View.VISIBLE
 
@@ -264,3 +254,4 @@ class MainActivity : AppCompatActivity() {
         }
     }
 }
+```[cite: 8]
