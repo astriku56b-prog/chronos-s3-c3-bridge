@@ -1,6 +1,7 @@
 package com.custom.chronosnav
 
 import android.app.Notification
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
@@ -27,6 +28,11 @@ class MapsNotificationListener : NotificationListenerService() {
         } else {
             handleGenericNotification(pkg, title, text)
         }
+    }
+
+    private fun isWaNotificationEnabled(): Boolean {
+        val prefs = getSharedPreferences("chronos_s3_c3_prefs", Context.MODE_PRIVATE)
+        return prefs.getBoolean("wa_notif_enabled", true)
     }
 
     private fun handleMapsNotification(
@@ -92,10 +98,15 @@ class MapsNotificationListener : NotificationListenerService() {
 
     private fun handleGenericNotification(pkg: String, title: String, text: String) {
         if (title.isEmpty() && text.isEmpty()) return
+        val isWhatsApp = pkg.contains("whatsapp", ignoreCase = true)
+        if (isWhatsApp && !isWaNotificationEnabled()) {
+            return
+        }
+
         val appLabel = when {
-            pkg.contains("whatsapp") -> "WhatsApp"
-            pkg.contains("telegram") -> "Telegram"
-            pkg.contains("sms") || pkg.contains("messaging") -> "SMS"
+            isWhatsApp -> "WhatsApp"
+            pkg.contains("telegram", ignoreCase = true) -> "Telegram"
+            pkg.contains("sms", ignoreCase = true) || pkg.contains("messaging", ignoreCase = true) -> "SMS"
             else -> pkg.substringAfterLast('.').replaceFirstChar { it.uppercase() }
         }
 
