@@ -456,4 +456,3 @@ class MainActivity : AppCompatActivity() {
         }
     }
 }
-```[cite: 8, 12, 14]
