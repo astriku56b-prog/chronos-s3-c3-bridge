@@ -185,7 +185,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 pbFlash.visibility = View.VISIBLE
                 pbFlash.progress = percent
-                btnFlashEsp.text = if (percent in 1..99) "$percent%" else "Flash S3/C3"
+                btnFlashEsp.text = if (percent in 1..99) "$percent%" else "Flash"
                 if (percent >= 100 || percent == 0) {
                     btnFlashEsp.isEnabled = true
                     if (percent >= 100) {
@@ -456,3 +456,4 @@ class MainActivity : AppCompatActivity() {
         }
     }
 }
+```[cite: 8, 12, 14]
