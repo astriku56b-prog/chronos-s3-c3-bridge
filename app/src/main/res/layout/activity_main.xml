@@ -18,7 +18,7 @@
         android:id="@+id/viewBgScrim"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#33070A0E" />
+        android:background="#26070A0E" />
 
     <LinearLayout
         android:id="@+id/rootContainer"
@@ -33,158 +33,126 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Header & BLE Status + USB Flasher -->
-            <com.google.android.material.card.MaterialCardView
+            <!-- Satu Baris Atas: Logo Ikon + Judul/Status + Tombol Flasher -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardBackgroundColor="@android:color/transparent"
-                app:cardCornerRadius="18dp"
-                app:cardElevation="8dp"
-                app:strokeColor="#486082"
-                app:strokeWidth="1dp">
+                android:background="@drawable/bg_card_glass_3d"
+                android:elevation="6dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="8dp">
+
+                <ImageView
+                    android:id="@+id/ivAppLogo"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:contentDescription="Logo Icon"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/ic_ecu_chip" />
 
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_card_glass_3d"
-                    android:orientation="vertical"
-                    android:padding="13dp">
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:shadowColor="#E6000000"
+                        android:shadowDx="0"
+                        android:shadowDy="1"
+                        android:shadowRadius="3"
+                        android:singleLine="true"
+                        android:text="chengpho#039"
+                        android:textColor="#F8FAFC"
+                        android:textSize="14.5sp"
+                        android:textStyle="bold" />
 
                     <LinearLayout
-                        android:layout_width="match_parent"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
-                        <com.google.android.material.card.MaterialCardView
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            app:cardBackgroundColor="#B3182232"
-                            app:cardCornerRadius="14dp"
-                            app:cardElevation="6dp"
-                            app:strokeColor="#547096"
-                            app:strokeWidth="1dp">
+                        <View
+                            android:id="@+id/viewBleDot"
+                            android:layout_width="7dp"
+                            android:layout_height="7dp"
+                            android:background="@android:drawable/presence_offline" />
 
-                            <ImageView
-                                android:id="@+id/ivAppLogo"
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:contentDescription="Logo Aplikasi"
-                                android:padding="6dp"
-                                android:scaleType="centerCrop"
-                                android:src="@mipmap/ic_launcher" />
-                        </com.google.android.material.card.MaterialCardView>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
+                        <TextView
+                            android:id="@+id/tvStatus"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:letterSpacing="0.05"
-                                android:shadowColor="#E6000000"
-                                android:shadowDx="0"
-                                android:shadowDy="2"
-                                android:shadowRadius="4"
-                                android:text="chengpho#039"
-                                android:textColor="#F8FAFC"
-                                android:textSize="16sp"
-                                android:textStyle="bold" />
-
-                            <LinearLayout
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:gravity="center_vertical"
-                                android:orientation="horizontal">
-
-                                <View
-                                    android:id="@+id/viewBleDot"
-                                    android:layout_width="8dp"
-                                    android:layout_height="8dp"
-                                    android:background="@android:drawable/presence_offline" />
-
-                                <TextView
-                                    android:id="@+id/tvStatus"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginStart="7dp"
-                                    android:shadowColor="#E6000000"
-                                    android:shadowDx="0"
-                                    android:shadowDy="1"
-                                    android:shadowRadius="3"
-                                    android:text="ESP32-S3: Belum terhubung"
-                                    android:textColor="#79C0FF"
-                                    android:textSize="12sp"
-                                    android:textStyle="bold" />
-                            </LinearLayout>
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <!-- USB OTG Flasher Bar (ESP32-S3 & ESP32-C3) -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnPickBin"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="38dp"
-                            android:layout_weight="1.15"
-                            android:elevation="4dp"
-                            android:insetTop="0dp"
-                            android:insetBottom="0dp"
-                            android:paddingHorizontal="8dp"
+                            android:layout_marginStart="5dp"
+                            android:ellipsize="end"
+                            android:shadowColor="#E6000000"
+                            android:shadowDx="0"
+                            android:shadowDy="1"
+                            android:shadowRadius="2"
                             android:singleLine="true"
-                            android:text="Pilih .BIN"
-                            android:textAllCaps="false"
-                            android:textColor="#E6EDF3"
-                            android:textSize="11.5sp"
-                            app:backgroundTint="#99161C26"
-                            app:cornerRadius="10dp"
-                            app:strokeColor="#486082"
-                            app:strokeWidth="1dp" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnFlashEsp"
-                            android:layout_width="0dp"
-                            android:layout_height="38dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_weight="0.85"
-                            android:elevation="6dp"
-                            android:insetTop="0dp"
-                            android:insetBottom="0dp"
-                            android:paddingHorizontal="8dp"
-                            android:text="Flash S3/C3"
-                            android:textAllCaps="false"
-                            android:textColor="#FFFFFF"
-                            android:textSize="11.5sp"
-                            android:textStyle="bold"
-                            app:backgroundTint="#D97706"
-                            app:cornerRadius="10dp" />
+                            android:text="ESP32-S3: Belum terhubung"
+                            android:textColor="#79C0FF"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
-
-                    <ProgressBar
-                        android:id="@+id/pbFlash"
-                        style="?android:attr/progressBarStyleHorizontal"
-                        android:layout_width="match_parent"
-                        android:layout_height="6dp"
-                        android:layout_marginTop="8dp"
-                        android:max="100"
-                        android:progress="0"
-                        android:visibility="gone" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
 
-            <!-- Action Row -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPickBin"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="6dp"
+                    android:ellipsize="middle"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:maxWidth="105dp"
+                    android:paddingHorizontal="8dp"
+                    android:singleLine="true"
+                    android:text=".BIN"
+                    android:textAllCaps="false"
+                    android:textColor="#E6EDF3"
+                    android:textSize="11sp"
+                    app:backgroundTint="#99161C26"
+                    app:cornerRadius="9dp"
+                    app:strokeColor="#486082"
+                    app:strokeWidth="1dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnFlashEsp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="6dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="10dp"
+                    android:singleLine="true"
+                    android:text="Flash"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="#D97706"
+                    app:cornerRadius="9dp" />
+            </LinearLayout>
+
+            <ProgressBar
+                android:id="@+id/pbFlash"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="5dp"
+                android:layout_marginTop="4dp"
+                android:max="100"
+                android:progress="0"
+                android:visibility="gone" />
+
+            <!-- Baris Tombol Aksi Utama -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -196,7 +164,7 @@
                     android:id="@+id/btnNotifPerm"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="42dp"
                     android:layout_weight="1"
                     android:elevation="4dp"
                     android:insetTop="0dp"
@@ -213,7 +181,7 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnConnect"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="42dp"
                     android:layout_marginStart="8dp"
                     android:layout_weight="1.15"
                     android:elevation="6dp"
@@ -229,8 +197,8 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnToggleWa"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
                     android:layout_marginStart="8dp"
                     android:contentDescription="Toggle Notifikasi WhatsApp"
                     android:elevation="6dp"
@@ -249,8 +217,8 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnOpenMaps"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
                     android:layout_marginStart="8dp"
                     android:contentDescription="Buka Google Maps"
                     android:elevation="6dp"
@@ -268,121 +236,112 @@
                     app:iconTint="#FFFFFF" />
             </LinearLayout>
 
-            <!-- ESP32-C3 Web Tuning Card -->
-            <com.google.android.material.card.MaterialCardView
+            <!-- Panel ESP32-C3 Web Tuning -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                app:cardBackgroundColor="@android:color/transparent"
-                app:cardCornerRadius="18dp"
-                app:cardElevation="8dp"
-                app:strokeColor="#486082"
-                app:strokeWidth="1dp">
+                android:background="@drawable/bg_card_glass_3d"
+                android:elevation="6dp"
+                android:orientation="vertical"
+                android:padding="12dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_card_glass_3d"
-                    android:orientation="vertical"
-                    android:padding="12dp">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                    <TextView
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:layout_weight="1"
+                        android:letterSpacing="0.06"
+                        android:text="ESP32-C3 WEB TUNING"
+                        android:textColor="#CBD5E1"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
 
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:letterSpacing="0.06"
-                            android:text="ESP32-C3 WEB TUNING"
-                            android:textColor="#CBD5E1"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnTuningMode"
-                            android:layout_width="42dp"
-                            android:layout_height="36dp"
-                            android:layout_marginStart="8dp"
-                            android:contentDescription="Mode Tuning ECU/CDI"
-                            android:elevation="6dp"
-                            android:insetLeft="0dp"
-                            android:insetTop="0dp"
-                            android:insetRight="0dp"
-                            android:insetBottom="0dp"
-                            android:padding="0dp"
-                            app:backgroundTint="#8957E5"
-                            app:cornerRadius="10dp"
-                            app:icon="@drawable/ic_ecu_chip"
-                            app:iconGravity="textStart"
-                            app:iconPadding="0dp"
-                            app:iconSize="20dp"
-                            app:iconTint="#FFFFFF" />
-                    </LinearLayout>
-
-                    <EditText
-                        android:id="@+id/etC3Url"
-                        android:layout_width="match_parent"
-                        android:layout_height="42dp"
-                        android:layout_marginTop="8dp"
-                        android:background="@drawable/bg_input_3d"
-                        android:hint="http://192.168.4.1"
-                        android:inputType="textUri"
-                        android:paddingHorizontal="12dp"
-                        android:singleLine="true"
-                        android:text="http://192.168.4.1"
-                        android:textColor="#F8FAFC"
-                        android:textColorHint="#94A3B8"
-                        android:textSize="13sp" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:orientation="horizontal">
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnPresetAp"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="36dp"
-                            android:layout_weight="1"
-                            android:elevation="3dp"
-                            android:insetTop="0dp"
-                            android:insetBottom="0dp"
-                            android:paddingHorizontal="6dp"
-                            android:text="AP 192.168.4.1"
-                            android:textAllCaps="false"
-                            android:textColor="#A5D6FF"
-                            android:textSize="11sp"
-                            app:backgroundTint="#80101824"
-                            app:cornerRadius="9dp"
-                            app:strokeColor="#486082" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnPresetLan"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="36dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_weight="1"
-                            android:elevation="3dp"
-                            android:insetTop="0dp"
-                            android:insetBottom="0dp"
-                            android:paddingHorizontal="6dp"
-                            android:text="LAN 192.168.1.50"
-                            android:textAllCaps="false"
-                            android:textColor="#A5D6FF"
-                            android:textSize="11sp"
-                            app:backgroundTint="#80101824"
-                            app:cornerRadius="9dp"
-                            app:strokeColor="#486082" />
-                    </LinearLayout>
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnTuningMode"
+                        android:layout_width="40dp"
+                        android:layout_height="34dp"
+                        android:layout_marginStart="8dp"
+                        android:contentDescription="Mode Tuning ECU/CDI"
+                        android:elevation="6dp"
+                        android:insetLeft="0dp"
+                        android:insetTop="0dp"
+                        android:insetRight="0dp"
+                        android:insetBottom="0dp"
+                        android:padding="0dp"
+                        app:backgroundTint="#8957E5"
+                        app:cornerRadius="10dp"
+                        app:icon="@drawable/ic_ecu_chip"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        app:iconSize="20dp"
+                        app:iconTint="#FFFFFF" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+
+                <EditText
+                    android:id="@+id/etC3Url"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_input_3d"
+                    android:hint="http://192.168.4.1"
+                    android:inputType="textUri"
+                    android:paddingHorizontal="12dp"
+                    android:singleLine="true"
+                    android:text="http://192.168.4.1"
+                    android:textColor="#F8FAFC"
+                    android:textColorHint="#94A3B8"
+                    android:textSize="13sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnPresetAp"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="36dp"
+                        android:layout_weight="1"
+                        android:elevation="3dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:paddingHorizontal="6dp"
+                        android:text="AP 192.168.4.1"
+                        android:textAllCaps="false"
+                        android:textColor="#A5D6FF"
+                        android:textSize="11sp"
+                        app:backgroundTint="#80101824"
+                        app:cornerRadius="9dp"
+                        app:strokeColor="#486082" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnPresetLan"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="36dp"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:elevation="3dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:paddingHorizontal="6dp"
+                        android:text="LAN 192.168.1.50"
+                        android:textAllCaps="false"
+                        android:textColor="#A5D6FF"
+                        android:textSize="11sp"
+                        app:backgroundTint="#80101824"
+                        app:cornerRadius="9dp"
+                        app:strokeColor="#486082" />
+                </LinearLayout>
+            </LinearLayout>
         </LinearLayout>
 
         <!-- Log & WebView Card -->
