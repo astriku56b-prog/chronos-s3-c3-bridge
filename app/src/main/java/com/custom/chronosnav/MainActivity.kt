@@ -23,7 +23,6 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
-import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -39,12 +38,16 @@ import com.google.android.material.card.MaterialCardView
 
 class MainActivity : AppCompatActivity() {
 
+    private enum class LogMode {
+        NOTIF,
+        SERIAL
+    }
+
     private lateinit var tvStatus: TextView
     private lateinit var viewBleDot: View
     private lateinit var tvLog: TextView
     private lateinit var scrollLog: ScrollView
     private lateinit var layoutLogPanel: LinearLayout
-    private lateinit var etC3Url: EditText
     private lateinit var webViewTci: WebView
     private lateinit var rootContainer: LinearLayout
     private lateinit var cardContent: MaterialCardView
@@ -54,11 +57,17 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnToggleWa: MaterialButton
     private lateinit var btnPickBin: MaterialButton
     private lateinit var btnFlashEsp: MaterialButton
+    private lateinit var btnModeNotif: MaterialButton
+    private lateinit var btnModeSerial: MaterialButton
     private lateinit var pbFlash: ProgressBar
 
     private var isWebFullscreen = false
     private var dotPulseAnimator: ObjectAnimator? = null
     private var selectedBinUri: Uri? = null
+    private var currentLogMode = LogMode.NOTIF
+
+    private var notifLogBuffer = "Siap memantau navigasi Google Maps & WA ke ESP32-S3..."
+    private var serialLogBuffer = "Serial ESP siap (menampilkan output USB & flashing)..."
 
     private val prefs by lazy {
         getSharedPreferences("chronos_s3_c3_prefs", Context.MODE_PRIVATE)
@@ -77,7 +86,7 @@ class MainActivity : AppCompatActivity() {
             selectedBinUri = uri
             val fileName = getDisplayFileName(uri)
             btnPickBin.text = fileName
-            BleChronosManager.log("FLASH [FILE] Dipilih: $fileName")
+            appendSerialLog("FILE -> $fileName")
         }
     }
 
@@ -91,7 +100,6 @@ class MainActivity : AppCompatActivity() {
         tvLog = findViewById(R.id.tvLog)
         scrollLog = findViewById(R.id.scrollLog)
         layoutLogPanel = findViewById(R.id.layoutLogPanel)
-        etC3Url = findViewById(R.id.etC3Url)
         webViewTci = findViewById(R.id.webViewTci)
         rootContainer = findViewById(R.id.rootContainer)
         cardContent = findViewById(R.id.cardContent)
@@ -101,10 +109,9 @@ class MainActivity : AppCompatActivity() {
         btnToggleWa = findViewById(R.id.btnToggleWa)
         btnPickBin = findViewById(R.id.btnPickBin)
         btnFlashEsp = findViewById(R.id.btnFlashEsp)
+        btnModeNotif = findViewById(R.id.btnModeNotif)
+        btnModeSerial = findViewById(R.id.btnModeSerial)
         pbFlash = findViewById(R.id.pbFlash)
-
-        val savedUrl = prefs.getString("c3_server_url", "http://192.168.4.1") ?: "http://192.168.4.1"
-        etC3Url.setText(savedUrl)
 
         val waEnabled = prefs.getBoolean("wa_notif_enabled", true)
         updateWaToggleUi(waEnabled)
@@ -112,6 +119,7 @@ class MainActivity : AppCompatActivity() {
         setupWebView()
         setupInteractiveEffects()
         setupFlasherCallbacks()
+        setLogMode(LogMode.NOTIF)
         updateBleIndicator("Belum terhubung")
 
         BleChronosManager.onStatusChanged = { status ->
@@ -119,13 +127,25 @@ class MainActivity : AppCompatActivity() {
         }
         BleChronosManager.onLog = { msg ->
             runOnUiThread {
-                tvLog.text = "$msg\n${tvLog.text}".take(3000)
-                scrollLog.post { scrollLog.fullScroll(View.FOCUS_UP) }
+                if (msg.startsWith("FLASH", ignoreCase = true) || msg.startsWith("SERIAL", ignoreCase = true)) {
+                    appendSerialLog(msg)
+                } else {
+                    appendNotifLog(msg)
+                }
             }
         }
 
+        btnModeNotif.setOnClickListener { setLogMode(LogMode.NOTIF) }
+        btnModeSerial.setOnClickListener { setLogMode(LogMode.SERIAL) }
+
         findViewById<TextView>(R.id.btnClearLog).setOnClickListener {
-            tvLog.text = "Log dibersihkan."
+            if (currentLogMode == LogMode.SERIAL) {
+                serialLogBuffer = "Serial ESP dibersihkan."
+                tvLog.text = serialLogBuffer
+            } else {
+                notifLogBuffer = "Notif log dibersihkan."
+                tvLog.text = notifLogBuffer
+            }
         }
 
         findViewById<Button>(R.id.btnNotifPerm).setOnClickListener {
@@ -159,33 +179,62 @@ class MainActivity : AppCompatActivity() {
             updateWaToggleUi(nextState)
             val label = if (nextState) "AKTIF" else "NONAKTIF"
             Toast.makeText(this, "Notif WA: $label", Toast.LENGTH_SHORT).show()
-            BleChronosManager.log("Notifikasi WhatsApp ke S3: $label")
+            appendNotifLog("Notifikasi WhatsApp ke S3: $label")
         }
 
+        // Klik icon ungu langsung buka Web Server Tuning di http://192.168.4.1
         findViewById<Button>(R.id.btnTuningMode).setOnClickListener {
-            val targetUrl = etC3Url.text.toString().trim()
-                .ifEmpty { prefs.getString("c3_server_url", "http://192.168.4.1") ?: "http://192.168.4.1" }
-            openC3WebView(targetUrl)
+            openC3WebView("http://192.168.4.1")
         }
+    }
 
-        findViewById<Button>(R.id.btnPresetAp).setOnClickListener {
-            etC3Url.setText("http://192.168.4.1")
+    private fun setLogMode(mode: LogMode) {
+        currentLogMode = mode
+        val isSerial = mode == LogMode.SERIAL
+
+        btnModeNotif.backgroundTintList = ColorStateList.valueOf(
+            Color.parseColor(if (!isSerial) "#1F6FEB" else "#80101824")
+        )
+        btnModeNotif.setTextColor(Color.parseColor(if (!isSerial) "#FFFFFF" else "#CBD5E1"))
+
+        btnModeSerial.backgroundTintList = ColorStateList.valueOf(
+            Color.parseColor(if (isSerial) "#D97706" else "#80101824")
+        )
+        btnModeSerial.setTextColor(Color.parseColor(if (isSerial) "#FFFFFF" else "#CBD5E1"))
+
+        tvLog.text = if (isSerial) serialLogBuffer else notifLogBuffer
+        tvLog.setTextColor(Color.parseColor(if (isSerial) "#79C0FF" else "#3FB950"))
+        scrollLog.post { scrollLog.fullScroll(View.FOCUS_UP) }
+    }
+
+    private fun appendNotifLog(msg: String) {
+        notifLogBuffer = "$msg\n$notifLogBuffer".take(3000)
+        if (currentLogMode == LogMode.NOTIF) {
+            tvLog.text = notifLogBuffer
+            scrollLog.post { scrollLog.fullScroll(View.FOCUS_UP) }
         }
+    }
 
-        findViewById<Button>(R.id.btnPresetLan).setOnClickListener {
-            etC3Url.setText("http://192.168.1.50")
+    private fun appendSerialLog(msg: String) {
+        serialLogBuffer = "$msg\n$serialLogBuffer".take(4000)
+        if (currentLogMode == LogMode.SERIAL) {
+            tvLog.text = serialLogBuffer
+            scrollLog.post { scrollLog.fullScroll(View.FOCUS_UP) }
         }
     }
 
     private fun setupFlasherCallbacks() {
         Esp32UsbFlasher.onLog = { msg ->
-            BleChronosManager.log(msg)
+            runOnUiThread { appendSerialLog(msg) }
         }
         Esp32UsbFlasher.onProgress = { percent, statusText ->
             runOnUiThread {
                 pbFlash.visibility = View.VISIBLE
                 pbFlash.progress = percent
                 btnFlashEsp.text = if (percent in 1..99) "$percent%" else "Flash"
+                if (percent in 1..99 && currentLogMode != LogMode.SERIAL) {
+                    setLogMode(LogMode.SERIAL)
+                }
                 if (percent >= 100 || percent == 0) {
                     btnFlashEsp.isEnabled = true
                     if (percent >= 100) {
@@ -207,7 +256,8 @@ class MainActivity : AppCompatActivity() {
         val device = Esp32UsbFlasher.findEspUsbDevice(this)
         if (device == null) {
             Toast.makeText(this, "Colokkan ESP32-S3 / ESP32-C3 via USB OTG", Toast.LENGTH_SHORT).show()
-            BleChronosManager.log("FLASH [ERR] Tidak ada perangkat USB OTG terdeteksi.")
+            appendSerialLog("FLASH [ERR] Tidak ada perangkat USB OTG terdeteksi.")
+            setLogMode(LogMode.SERIAL)
             return
         }
 
@@ -231,6 +281,7 @@ class MainActivity : AppCompatActivity() {
                     btnFlashEsp.isEnabled = false
                     pbFlash.visibility = View.VISIBLE
                     pbFlash.progress = 2
+                    setLogMode(LogMode.SERIAL)
                     Esp32UsbFlasher.flashBinFromUri(this, uri, targetChip = target, flashOffset = offset)
                 }
             }
@@ -253,13 +304,13 @@ class MainActivity : AppCompatActivity() {
         val tactileViews = listOf<View>(
             btnPickBin,
             btnFlashEsp,
+            btnModeNotif,
+            btnModeSerial,
             findViewById(R.id.btnNotifPerm),
             findViewById(R.id.btnConnect),
             btnToggleWa,
             findViewById(R.id.btnOpenMaps),
-            findViewById(R.id.btnTuningMode),
-            findViewById(R.id.btnPresetAp),
-            findViewById(R.id.btnPresetLan)
+            findViewById(R.id.btnTuningMode)
         )
         tactileViews.forEach { view ->
             apply3dPressEffect(
@@ -352,15 +403,8 @@ class MainActivity : AppCompatActivity() {
         updateDotPulse(animate = connected || scanningOrConnecting)
     }
 
-    private fun openC3WebView(rawUrl: String) {
-        if (rawUrl.isEmpty()) return
-        val url = if (rawUrl.startsWith("http://") || rawUrl.startsWith("https://")) {
-            rawUrl
-        } else {
-            "http://$rawUrl"
-        }
-        etC3Url.setText(url)
-        prefs.edit().putString("c3_server_url", url).apply()
+    private fun openC3WebView(url: String) {
+        if (url.isEmpty()) return
         webViewTci.visibility = View.VISIBLE
         layoutLogPanel.visibility = View.GONE
         setWebFullscreen(true)
