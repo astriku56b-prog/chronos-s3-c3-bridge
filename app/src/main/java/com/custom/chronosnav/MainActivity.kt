@@ -9,8 +9,10 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.OpenableColumns
 import android.provider.Settings
 import android.util.TypedValue
 import android.view.HapticFeedbackConstants
@@ -24,10 +26,12 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.android.material.button.MaterialButton
@@ -48,9 +52,13 @@ class MainActivity : AppCompatActivity() {
     private lateinit var ivBgImage: ImageView
     private lateinit var viewBgScrim: View
     private lateinit var btnToggleWa: MaterialButton
+    private lateinit var btnPickBin: MaterialButton
+    private lateinit var btnFlashEsp: MaterialButton
+    private lateinit var pbFlash: ProgressBar
 
     private var isWebFullscreen = false
     private var dotPulseAnimator: ObjectAnimator? = null
+    private var selectedBinUri: Uri? = null
 
     private val prefs by lazy {
         getSharedPreferences("chronos_s3_c3_prefs", Context.MODE_PRIVATE)
@@ -60,6 +68,17 @@ class MainActivity : AppCompatActivity() {
         ActivityResultContracts.RequestMultiplePermissions()
     ) {
         BleChronosManager.startScanAndConnect(this)
+    }
+
+    private val pickBinLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            selectedBinUri = uri
+            val fileName = getDisplayFileName(uri)
+            btnPickBin.text = fileName
+            BleChronosManager.log("FLASH [FILE] Dipilih: $fileName")
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -80,6 +99,9 @@ class MainActivity : AppCompatActivity() {
         ivBgImage = findViewById(R.id.ivBgImage)
         viewBgScrim = findViewById(R.id.viewBgScrim)
         btnToggleWa = findViewById(R.id.btnToggleWa)
+        btnPickBin = findViewById(R.id.btnPickBin)
+        btnFlashEsp = findViewById(R.id.btnFlashEsp)
+        pbFlash = findViewById(R.id.pbFlash)
 
         val savedUrl = prefs.getString("c3_server_url", "http://192.168.4.1") ?: "http://192.168.4.1"
         etC3Url.setText(savedUrl)
@@ -89,6 +111,7 @@ class MainActivity : AppCompatActivity() {
 
         setupWebView()
         setupInteractiveEffects()
+        setupFlasherCallbacks()
         updateBleIndicator("Belum terhubung")
 
         BleChronosManager.onStatusChanged = { status ->
@@ -96,7 +119,7 @@ class MainActivity : AppCompatActivity() {
         }
         BleChronosManager.onLog = { msg ->
             runOnUiThread {
-                tvLog.text = "$msg\n${tvLog.text}".take(2500)
+                tvLog.text = "$msg\n${tvLog.text}".take(3000)
                 scrollLog.post { scrollLog.fullScroll(View.FOCUS_UP) }
             }
         }
@@ -111,6 +134,14 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.btnConnect).setOnClickListener {
             checkBleAndConnect()
+        }
+
+        btnPickBin.setOnClickListener {
+            pickBinLauncher.launch(arrayOf("application/octet-stream", "*/*"))
+        }
+
+        btnFlashEsp.setOnClickListener {
+            startFlashFlow()
         }
 
         findViewById<Button>(R.id.btnOpenMaps).setOnClickListener {
@@ -146,8 +177,82 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun setupFlasherCallbacks() {
+        Esp32UsbFlasher.onLog = { msg ->
+            BleChronosManager.log(msg)
+        }
+        Esp32UsbFlasher.onProgress = { percent, statusText ->
+            runOnUiThread {
+                pbFlash.visibility = View.VISIBLE
+                pbFlash.progress = percent
+                btnFlashEsp.text = if (percent in 1..99) "$percent%" else "Flash S3/C3"
+                if (percent >= 100 || percent == 0) {
+                    btnFlashEsp.isEnabled = true
+                    if (percent >= 100) {
+                        Toast.makeText(this, statusText, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun startFlashFlow() {
+        val uri = selectedBinUri
+        if (uri == null) {
+            Toast.makeText(this, "Pilih file firmware .bin dulu", Toast.LENGTH_SHORT).show()
+            pickBinLauncher.launch(arrayOf("application/octet-stream", "*/*"))
+            return
+        }
+
+        val device = Esp32UsbFlasher.findEspUsbDevice(this)
+        if (device == null) {
+            Toast.makeText(this, "Colokkan ESP32-S3 / ESP32-C3 via USB OTG", Toast.LENGTH_SHORT).show()
+            BleChronosManager.log("FLASH [ERR] Tidak ada perangkat USB OTG terdeteksi.")
+            return
+        }
+
+        val options = arrayOf(
+            "ESP32-S3 — Full Binary (0x0000)",
+            "ESP32-S3 — App Only (0x10000)",
+            "ESP32-C3 — Full Binary (0x0000)",
+            "ESP32-C3 — App Only (0x10000)"
+        )
+
+        AlertDialog.Builder(this)
+            .setTitle("Target & Offset Flash (${Esp32UsbFlasher.describeDevice(device)})")
+            .setItems(options) { _, which ->
+                val (target, offset) = when (which) {
+                    0 -> Esp32UsbFlasher.TargetChip.ESP32_S3 to 0x0L
+                    1 -> Esp32UsbFlasher.TargetChip.ESP32_S3 to 0x10000L
+                    2 -> Esp32UsbFlasher.TargetChip.ESP32_C3 to 0x0L
+                    else -> Esp32UsbFlasher.TargetChip.ESP32_C3 to 0x10000L
+                }
+                Esp32UsbFlasher.requestUsbPermission(this, device) {
+                    btnFlashEsp.isEnabled = false
+                    pbFlash.visibility = View.VISIBLE
+                    pbFlash.progress = 2
+                    Esp32UsbFlasher.flashBinFromUri(this, uri, targetChip = target, flashOffset = offset)
+                }
+            }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
+
+    private fun getDisplayFileName(uri: Uri): String {
+        var name = "firmware.bin"
+        contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+            val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+            if (idx >= 0 && cursor.moveToFirst()) {
+                name = cursor.getString(idx) ?: name
+            }
+        }
+        return name
+    }
+
     private fun setupInteractiveEffects() {
         val tactileViews = listOf<View>(
+            btnPickBin,
+            btnFlashEsp,
             findViewById(R.id.btnNotifPerm),
             findViewById(R.id.btnConnect),
             btnToggleWa,
@@ -157,7 +262,10 @@ class MainActivity : AppCompatActivity() {
             findViewById(R.id.btnPresetLan)
         )
         tactileViews.forEach { view ->
-            apply3dPressEffect(view, haptic = (view == btnToggleWa || view.id == R.id.btnTuningMode))
+            apply3dPressEffect(
+                view,
+                haptic = (view == btnToggleWa || view == btnFlashEsp || view.id == R.id.btnTuningMode)
+            )
         }
     }
 
