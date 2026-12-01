@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -9,7 +10,7 @@
         android:id="@+id/ivBgImage"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:contentDescription="Background Aplikasi"
+        android:contentDescription="@null"
         android:scaleType="centerCrop"
         android:src="@drawable/bg_app" />
 
@@ -17,7 +18,7 @@
         android:id="@+id/viewBgScrim"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#55090C10" />
+        android:background="#8C070A0E" />
 
     <LinearLayout
         android:id="@+id/rootContainer"
@@ -32,17 +33,20 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
+            <!-- 3D Header & BLE Status Card -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardBackgroundColor="#A611161D"
+                app:cardBackgroundColor="@android:color/transparent"
                 app:cardCornerRadius="18dp"
-                app:strokeColor="#2D3748"
+                app:cardElevation="8dp"
+                app:strokeColor="#354660"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card_3d"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:padding="14dp">
@@ -50,9 +54,10 @@
                     <com.google.android.material.card.MaterialCardView
                         android:layout_width="52dp"
                         android:layout_height="52dp"
-                        app:cardBackgroundColor="#18202C"
+                        app:cardBackgroundColor="#182232"
                         app:cardCornerRadius="14dp"
-                        app:strokeColor="#2D3748"
+                        app:cardElevation="6dp"
+                        app:strokeColor="#3D5270"
                         app:strokeWidth="1dp">
 
                         <ImageView
@@ -75,10 +80,14 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:letterSpacing="0.04"
+                            android:letterSpacing="0.05"
+                            android:shadowColor="#CC000000"
+                            android:shadowDx="0"
+                            android:shadowDy="2"
+                            android:shadowRadius="4"
                             android:text="chengpho#039"
-                            android:textColor="#F0F6FC"
-                            android:textSize="16sp"
+                            android:textColor="#F8FAFC"
+                            android:textSize="16.5sp"
                             android:textStyle="bold" />
 
                         <LinearLayout
@@ -90,23 +99,25 @@
 
                             <View
                                 android:id="@+id/viewBleDot"
-                                android:layout_width="8dp"
-                                android:layout_height="8dp"
+                                android:layout_width="9dp"
+                                android:layout_height="9dp"
                                 android:background="@android:drawable/presence_offline" />
 
                             <TextView
                                 android:id="@+id/tvStatus"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="6dp"
+                                android:layout_marginStart="7dp"
                                 android:text="ESP32-S3: Belum terhubung"
                                 android:textColor="#79C0FF"
-                                android:textSize="12.5sp" />
+                                android:textSize="12.5sp"
+                                android:textStyle="bold" />
                         </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- Tactile Action Row -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -116,16 +127,21 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnNotifPerm"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
                     android:layout_height="44dp"
                     android:layout_weight="1"
+                    android:elevation="4dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
                     android:text="Izin Notif"
                     android:textAllCaps="false"
                     android:textColor="#E6EDF3"
                     android:textSize="12sp"
-                    app:backgroundTint="#BF161B22"
+                    app:backgroundTint="#E6161C26"
                     app:cornerRadius="12dp"
-                    app:strokeColor="#30363D"
+                    app:rippleColor="#3379C0FF"
+                    app:strokeColor="#344358"
                     app:strokeWidth="1dp" />
 
                 <com.google.android.material.button.MaterialButton
@@ -133,63 +149,77 @@
                     android:layout_width="0dp"
                     android:layout_height="44dp"
                     android:layout_marginStart="8dp"
-                    android:layout_weight="1"
+                    android:layout_weight="1.15"
+                    android:elevation="6dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
                     android:text="Sambung S3"
                     android:textAllCaps="false"
                     android:textColor="#FFFFFF"
                     android:textSize="12sp"
+                    android:textStyle="bold"
                     app:backgroundTint="#1F6FEB"
-                    app:cornerRadius="12dp" />
+                    app:cornerRadius="12dp"
+                    app:rippleColor="#44FFFFFF" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnToggleWa"
-                    android:layout_width="46dp"
+                    android:layout_width="44dp"
                     android:layout_height="44dp"
                     android:layout_marginStart="8dp"
                     android:contentDescription="Toggle Notifikasi WhatsApp"
+                    android:elevation="6dp"
+                    android:insetLeft="0dp"
                     android:insetTop="0dp"
+                    android:insetRight="0dp"
                     android:insetBottom="0dp"
                     android:padding="0dp"
-                    android:text=""
                     app:backgroundTint="#238636"
                     app:cornerRadius="12dp"
                     app:icon="@drawable/ic_wa_bubble"
                     app:iconGravity="textStart"
                     app:iconPadding="0dp"
                     app:iconSize="20dp"
-                    app:iconTint="#FFFFFF" />
+                    app:iconTint="#FFFFFF"
+                    app:rippleColor="#44FFFFFF" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnOpenMaps"
-                    android:layout_width="46dp"
+                    android:layout_width="44dp"
                     android:layout_height="44dp"
                     android:layout_marginStart="8dp"
                     android:contentDescription="Buka Google Maps"
+                    android:elevation="6dp"
+                    android:insetLeft="0dp"
                     android:insetTop="0dp"
+                    android:insetRight="0dp"
                     android:insetBottom="0dp"
                     android:padding="0dp"
-                    android:text=""
                     app:backgroundTint="#238636"
                     app:cornerRadius="12dp"
                     app:icon="@drawable/ic_maps_pin"
                     app:iconGravity="textStart"
                     app:iconPadding="0dp"
                     app:iconSize="20dp"
-                    app:iconTint="#FFFFFF" />
+                    app:iconTint="#FFFFFF"
+                    app:rippleColor="#44FFFFFF" />
             </LinearLayout>
 
+            <!-- 3D ESP32-C3 Web Tuning Card -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                app:cardBackgroundColor="#A611161D"
+                app:cardBackgroundColor="@android:color/transparent"
                 app:cardCornerRadius="18dp"
-                app:strokeColor="#2D3748"
+                app:cardElevation="8dp"
+                app:strokeColor="#354660"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card_3d"
                     android:orientation="vertical"
                     android:padding="12dp">
 
@@ -203,42 +233,47 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
+                            android:letterSpacing="0.06"
                             android:text="ESP32-C3 WEB TUNING"
-                            android:textColor="#8B949E"
+                            android:textColor="#94A3B8"
                             android:textSize="11sp"
                             android:textStyle="bold" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnTuningMode"
-                            android:layout_width="40dp"
+                            android:layout_width="42dp"
                             android:layout_height="36dp"
+                            android:layout_marginStart="8dp"
                             android:contentDescription="Mode Tuning ECU/CDI"
+                            android:elevation="6dp"
+                            android:insetLeft="0dp"
                             android:insetTop="0dp"
+                            android:insetRight="0dp"
                             android:insetBottom="0dp"
                             android:padding="0dp"
-                            android:text=""
                             app:backgroundTint="#8957E5"
                             app:cornerRadius="10dp"
                             app:icon="@drawable/ic_ecu_chip"
                             app:iconGravity="textStart"
                             app:iconPadding="0dp"
                             app:iconSize="20dp"
-                            app:iconTint="#FFFFFF" />
+                            app:iconTint="#FFFFFF"
+                            app:rippleColor="#44FFFFFF" />
                     </LinearLayout>
 
                     <EditText
                         android:id="@+id/etC3Url"
                         android:layout_width="match_parent"
-                        android:layout_height="40dp"
+                        android:layout_height="42dp"
                         android:layout_marginTop="8dp"
-                        android:background="#99090C10"
+                        android:background="@drawable/bg_input_3d"
                         android:hint="http://192.168.4.1"
                         android:inputType="textUri"
                         android:paddingHorizontal="12dp"
                         android:singleLine="true"
                         android:text="http://192.168.4.1"
-                        android:textColor="#F0F6FC"
-                        android:textColorHint="#6E7681"
+                        android:textColor="#F8FAFC"
+                        android:textColorHint="#64748B"
                         android:textSize="13sp" />
 
                     <LinearLayout
@@ -251,8 +286,9 @@
                             android:id="@+id/btnPresetAp"
                             style="@style/Widget.Material3.Button.OutlinedButton"
                             android:layout_width="0dp"
-                            android:layout_height="34dp"
+                            android:layout_height="36dp"
                             android:layout_weight="1"
+                            android:elevation="3dp"
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
                             android:paddingHorizontal="6dp"
@@ -260,16 +296,18 @@
                             android:textAllCaps="false"
                             android:textColor="#A5D6FF"
                             android:textSize="11sp"
-                            app:cornerRadius="8dp"
-                            app:strokeColor="#2D3748" />
+                            app:cornerRadius="9dp"
+                            app:rippleColor="#3379C0FF"
+                            app:strokeColor="#334155" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnPresetLan"
                             style="@style/Widget.Material3.Button.OutlinedButton"
                             android:layout_width="0dp"
-                            android:layout_height="34dp"
+                            android:layout_height="36dp"
                             android:layout_marginStart="8dp"
                             android:layout_weight="1"
+                            android:elevation="3dp"
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
                             android:paddingHorizontal="6dp"
@@ -277,27 +315,31 @@
                             android:textAllCaps="false"
                             android:textColor="#A5D6FF"
                             android:textSize="11sp"
-                            app:cornerRadius="8dp"
-                            app:strokeColor="#2D3748" />
+                            app:cornerRadius="9dp"
+                            app:rippleColor="#3379C0FF"
+                            app:strokeColor="#334155" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
+        <!-- 3D Log & WebView Card -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardContent"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_marginTop="10dp"
             android:layout_weight="1"
-            app:cardBackgroundColor="#A60D1117"
+            app:cardBackgroundColor="@android:color/transparent"
             app:cardCornerRadius="18dp"
-            app:strokeColor="#2D3748"
+            app:cardElevation="8dp"
+            app:strokeColor="#354660"
             app:strokeWidth="1dp">
 
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent">
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_card_3d">
 
                 <WebView
                     android:id="@+id/webViewTci"
@@ -314,18 +356,19 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="#99131922"
+                        android:background="#B8162030"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
-                        android:paddingHorizontal="12dp"
-                        android:paddingVertical="8dp">
+                        android:paddingHorizontal="14dp"
+                        android:paddingVertical="9dp">
 
                         <TextView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
+                            android:letterSpacing="0.06"
                             android:text="TELEMETRY &amp; NOTIF LOG"
-                            android:textColor="#8B949E"
+                            android:textColor="#94A3B8"
                             android:textSize="11sp"
                             android:textStyle="bold" />
 
@@ -333,11 +376,12 @@
                             android:id="@+id/btnClearLog"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:paddingHorizontal="6dp"
-                            android:paddingVertical="2dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="3dp"
                             android:text="Bersihkan"
                             android:textColor="#58A6FF"
-                            android:textSize="11sp"
+                            android:textSize="11.5sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
@@ -346,14 +390,15 @@
                         android:layout_width="match_parent"
                         android:layout_height="0dp"
                         android:layout_weight="1"
-                        android:padding="12dp">
+                        android:clipToPadding="false"
+                        android:padding="14dp">
 
                         <TextView
                             android:id="@+id/tvLog"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:fontFamily="monospace"
-                            android:lineSpacingExtra="3dp"
+                            android:lineSpacingExtra="4dp"
                             android:text="Siap memantau navigasi Google Maps &amp; WA ke ESP32-S3..."
                             android:textColor="#3FB950"
                             android:textSize="12sp" />
