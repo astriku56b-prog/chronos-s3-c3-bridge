@@ -182,7 +182,6 @@ class MainActivity : AppCompatActivity() {
             appendNotifLog("Notifikasi WhatsApp ke S3: $label")
         }
 
-        // Klik icon ungu langsung buka Web Server Tuning di http://192.168.4.1
         findViewById<Button>(R.id.btnTuningMode).setOnClickListener {
             openC3WebView("http://192.168.4.1")
         }
