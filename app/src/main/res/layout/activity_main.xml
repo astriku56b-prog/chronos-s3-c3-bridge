@@ -33,7 +33,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Satu Baris Atas: Logo Ikon + Judul/Status + Tombol Flasher -->
+            <!-- Baris 1: Icon Aplikasi + Judul/Status BLE + Tombol Flasher -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -46,11 +46,11 @@
 
                 <ImageView
                     android:id="@+id/ivAppLogo"
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
-                    android:contentDescription="Logo Icon"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:contentDescription="Logo Aplikasi"
                     android:scaleType="centerCrop"
-                    android:src="@drawable/ic_ecu_chip" />
+                    android:src="@mipmap/ic_launcher" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -112,7 +112,7 @@
                     android:ellipsize="middle"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:maxWidth="105dp"
+                    android:maxWidth="96dp"
                     android:paddingHorizontal="8dp"
                     android:singleLine="true"
                     android:text=".BIN"
@@ -152,7 +152,7 @@
                 android:progress="0"
                 android:visibility="gone" />
 
-            <!-- Baris Tombol Aksi Utama -->
+            <!-- Baris 2: Aksi Utama + Tombol Tuning Ungu (langsung ke http://192.168.4.1) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -172,7 +172,7 @@
                     android:text="Izin Notif"
                     android:textAllCaps="false"
                     android:textColor="#E6EDF3"
-                    android:textSize="12sp"
+                    android:textSize="11.5sp"
                     app:backgroundTint="#99161C26"
                     app:cornerRadius="12dp"
                     app:strokeColor="#486082"
@@ -182,7 +182,7 @@
                     android:id="@+id/btnConnect"
                     android:layout_width="0dp"
                     android:layout_height="42dp"
-                    android:layout_marginStart="8dp"
+                    android:layout_marginStart="6dp"
                     android:layout_weight="1.15"
                     android:elevation="6dp"
                     android:insetTop="0dp"
@@ -190,7 +190,7 @@
                     android:text="Sambung S3"
                     android:textAllCaps="false"
                     android:textColor="#FFFFFF"
-                    android:textSize="12sp"
+                    android:textSize="11.5sp"
                     android:textStyle="bold"
                     app:backgroundTint="#1F6FEB"
                     app:cornerRadius="12dp" />
@@ -199,7 +199,7 @@
                     android:id="@+id/btnToggleWa"
                     android:layout_width="42dp"
                     android:layout_height="42dp"
-                    android:layout_marginStart="8dp"
+                    android:layout_marginStart="6dp"
                     android:contentDescription="Toggle Notifikasi WhatsApp"
                     android:elevation="6dp"
                     android:insetLeft="0dp"
@@ -212,14 +212,14 @@
                     app:icon="@drawable/ic_wa_bubble"
                     app:iconGravity="textStart"
                     app:iconPadding="0dp"
-                    app:iconSize="20dp"
+                    app:iconSize="19dp"
                     app:iconTint="#FFFFFF" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnOpenMaps"
                     android:layout_width="42dp"
                     android:layout_height="42dp"
-                    android:layout_marginStart="8dp"
+                    android:layout_marginStart="6dp"
                     android:contentDescription="Buka Google Maps"
                     android:elevation="6dp"
                     android:insetLeft="0dp"
@@ -232,119 +232,32 @@
                     app:icon="@drawable/ic_maps_pin"
                     app:iconGravity="textStart"
                     app:iconPadding="0dp"
-                    app:iconSize="20dp"
+                    app:iconSize="19dp"
                     app:iconTint="#FFFFFF" />
-            </LinearLayout>
 
-            <!-- Panel ESP32-C3 Web Tuning -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_card_glass_3d"
-                android:elevation="6dp"
-                android:orientation="vertical"
-                android:padding="12dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:letterSpacing="0.06"
-                        android:text="ESP32-C3 WEB TUNING"
-                        android:textColor="#CBD5E1"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnTuningMode"
-                        android:layout_width="40dp"
-                        android:layout_height="34dp"
-                        android:layout_marginStart="8dp"
-                        android:contentDescription="Mode Tuning ECU/CDI"
-                        android:elevation="6dp"
-                        android:insetLeft="0dp"
-                        android:insetTop="0dp"
-                        android:insetRight="0dp"
-                        android:insetBottom="0dp"
-                        android:padding="0dp"
-                        app:backgroundTint="#8957E5"
-                        app:cornerRadius="10dp"
-                        app:icon="@drawable/ic_ecu_chip"
-                        app:iconGravity="textStart"
-                        app:iconPadding="0dp"
-                        app:iconSize="20dp"
-                        app:iconTint="#FFFFFF" />
-                </LinearLayout>
-
-                <EditText
-                    android:id="@+id/etC3Url"
-                    android:layout_width="match_parent"
-                    android:layout_height="40dp"
-                    android:layout_marginTop="8dp"
-                    android:background="@drawable/bg_input_3d"
-                    android:hint="http://192.168.4.1"
-                    android:inputType="textUri"
-                    android:paddingHorizontal="12dp"
-                    android:singleLine="true"
-                    android:text="http://192.168.4.1"
-                    android:textColor="#F8FAFC"
-                    android:textColorHint="#94A3B8"
-                    android:textSize="13sp" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnPresetAp"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="0dp"
-                        android:layout_height="36dp"
-                        android:layout_weight="1"
-                        android:elevation="3dp"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:paddingHorizontal="6dp"
-                        android:text="AP 192.168.4.1"
-                        android:textAllCaps="false"
-                        android:textColor="#A5D6FF"
-                        android:textSize="11sp"
-                        app:backgroundTint="#80101824"
-                        app:cornerRadius="9dp"
-                        app:strokeColor="#486082" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnPresetLan"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="0dp"
-                        android:layout_height="36dp"
-                        android:layout_marginStart="8dp"
-                        android:layout_weight="1"
-                        android:elevation="3dp"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:paddingHorizontal="6dp"
-                        android:text="LAN 192.168.1.50"
-                        android:textAllCaps="false"
-                        android:textColor="#A5D6FF"
-                        android:textSize="11sp"
-                        app:backgroundTint="#80101824"
-                        app:cornerRadius="9dp"
-                        app:strokeColor="#486082" />
-                </LinearLayout>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnTuningMode"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:layout_marginStart="6dp"
+                    android:contentDescription="Buka Web Tuning 192.168.4.1"
+                    android:elevation="6dp"
+                    android:insetLeft="0dp"
+                    android:insetTop="0dp"
+                    android:insetRight="0dp"
+                    android:insetBottom="0dp"
+                    android:padding="0dp"
+                    app:backgroundTint="#8957E5"
+                    app:cornerRadius="12dp"
+                    app:icon="@drawable/ic_ecu_chip"
+                    app:iconGravity="textStart"
+                    app:iconPadding="0dp"
+                    app:iconSize="19dp"
+                    app:iconTint="#FFFFFF" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Log & WebView Card -->
+        <!-- Panel Utama: WebView Tuning atau Log 2 Mode (Notif Log / Serial ESP) -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardContent"
             android:layout_width="match_parent"
@@ -374,35 +287,63 @@
                     android:layout_height="match_parent"
                     android:orientation="vertical">
 
+                    <!-- Bar Mode Log: Notif Log | Serial ESP | Bersihkan -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:background="#80162030"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
-                        android:paddingHorizontal="14dp"
-                        android:paddingVertical="9dp">
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="7dp">
 
-                        <TextView
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnModeNotif"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="32dp"
                             android:layout_weight="1"
-                            android:letterSpacing="0.06"
-                            android:text="TELEMETRY &amp; NOTIF LOG"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:paddingHorizontal="6dp"
+                            android:text="Notif Log"
+                            android:textAllCaps="false"
+                            android:textColor="#FFFFFF"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            app:backgroundTint="#1F6FEB"
+                            app:cornerRadius="8dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnModeSerial"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="32dp"
+                            android:layout_marginStart="6dp"
+                            android:layout_weight="1"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:paddingHorizontal="6dp"
+                            android:text="Serial ESP"
+                            android:textAllCaps="false"
                             android:textColor="#CBD5E1"
                             android:textSize="11sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold"
+                            app:backgroundTint="#80101824"
+                            app:cornerRadius="8dp"
+                            app:strokeColor="#486082"
+                            app:strokeWidth="1dp" />
 
                         <TextView
                             android:id="@+id/btnClearLog"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
                             android:background="?attr/selectableItemBackgroundBorderless"
-                            android:paddingHorizontal="8dp"
-                            android:paddingVertical="3dp"
-                            android:text="Bersihkan"
+                            android:paddingHorizontal="6dp"
+                            android:paddingVertical="4dp"
+                            android:text="Hapus"
                             android:textColor="#58A6FF"
-                            android:textSize="11.5sp"
+                            android:textSize="11sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 
