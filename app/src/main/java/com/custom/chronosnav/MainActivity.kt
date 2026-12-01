@@ -1,6 +1,8 @@
 package com.custom.chronosnav
 
 import android.Manifest
+import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -11,6 +13,8 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.util.TypedValue
+import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
 import android.view.View
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
@@ -46,6 +50,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnToggleWa: MaterialButton
 
     private var isWebFullscreen = false
+    private var dotPulseAnimator: ObjectAnimator? = null
 
     private val prefs by lazy {
         getSharedPreferences("chronos_s3_c3_prefs", Context.MODE_PRIVATE)
@@ -83,6 +88,7 @@ class MainActivity : AppCompatActivity() {
         updateWaToggleUi(waEnabled)
 
         setupWebView()
+        setupInteractiveEffects()
         updateBleIndicator("Belum terhubung")
 
         BleChronosManager.onStatusChanged = { status ->
@@ -109,7 +115,11 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.btnOpenMaps).setOnClickListener {
             val intent = packageManager.getLaunchIntentForPackage("com.google.android.apps.maps")
-            if (intent != null) startActivity(intent)
+            if (intent != null) {
+                startActivity(intent)
+            } else {
+                Toast.makeText(this, "Google Maps tidak ditemukan", Toast.LENGTH_SHORT).show()
+            }
         }
 
         btnToggleWa.setOnClickListener {
@@ -136,6 +146,72 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun setupInteractiveEffects() {
+        val tactileViews = listOf<View>(
+            findViewById(R.id.btnNotifPerm),
+            findViewById(R.id.btnConnect),
+            btnToggleWa,
+            findViewById(R.id.btnOpenMaps),
+            findViewById(R.id.btnTuningMode),
+            findViewById(R.id.btnPresetAp),
+            findViewById(R.id.btnPresetLan)
+        )
+        tactileViews.forEach { view ->
+            apply3dPressEffect(view, haptic = (view == btnToggleWa || view.id == R.id.btnTuningMode))
+        }
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    private fun apply3dPressEffect(view: View, haptic: Boolean = false) {
+        val baseElevation = view.elevation
+        view.setOnTouchListener { v, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    v.animate()
+                        .scaleX(0.95f)
+                        .scaleY(0.95f)
+                        .translationZ((baseElevation * 0.4f).coerceAtLeast(1f))
+                        .setDuration(80)
+                        .start()
+                    if (haptic) {
+                        v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                    }
+                }
+                MotionEvent.ACTION_UP,
+                MotionEvent.ACTION_CANCEL -> {
+                    v.animate()
+                        .scaleX(1f)
+                        .scaleY(1f)
+                        .translationZ(baseElevation)
+                        .setDuration(110)
+                        .start()
+                }
+            }
+            false
+        }
+    }
+
+    private fun updateDotPulse(animate: Boolean) {
+        dotPulseAnimator?.cancel()
+        dotPulseAnimator = null
+
+        if (!animate) {
+            viewBleDot.scaleX = 1f
+            viewBleDot.scaleY = 1f
+            viewBleDot.alpha = 1f
+            return
+        }
+
+        val scaleX = PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.35f, 1f)
+        val scaleY = PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.35f, 1f)
+        val alpha = PropertyValuesHolder.ofFloat(View.ALPHA, 1f, 0.55f, 1f)
+        dotPulseAnimator = ObjectAnimator.ofPropertyValuesHolder(viewBleDot, scaleX, scaleY, alpha).apply {
+            duration = 950L
+            repeatCount = ObjectAnimator.INFINITE
+            start()
+        }
+    }
+
     private fun updateWaToggleUi(enabled: Boolean) {
         btnToggleWa.backgroundTintList = ColorStateList.valueOf(
             Color.parseColor(if (enabled) "#238636" else "#30363D")
@@ -149,11 +225,23 @@ class MainActivity : AppCompatActivity() {
     private fun updateBleIndicator(status: String) {
         tvStatus.text = "ESP32-S3: $status"
         val connected = status.startsWith("Terhubung", ignoreCase = true)
+        val scanningOrConnecting = status.contains("Memindai", ignoreCase = true) ||
+            status.contains("Menghubungkan", ignoreCase = true)
+
         viewBleDot.background = ContextCompat.getDrawable(
             this,
             if (connected) android.R.drawable.presence_online else android.R.drawable.presence_offline
         )
-        tvStatus.setTextColor(Color.parseColor(if (connected) "#3FB950" else "#79C0FF"))
+        tvStatus.setTextColor(
+            Color.parseColor(
+                when {
+                    connected -> "#3FB950"
+                    scanningOrConnecting -> "#D29922"
+                    else -> "#79C0FF"
+                }
+            )
+        )
+        updateDotPulse(animate = connected || scanningOrConnecting)
     }
 
     private fun openC3WebView(rawUrl: String) {
@@ -240,6 +328,12 @@ class MainActivity : AppCompatActivity() {
         } else {
             permLauncher.launch(missing.toTypedArray())
         }
+    }
+
+    override fun onDestroy() {
+        dotPulseAnimator?.cancel()
+        dotPulseAnimator = null
+        super.onDestroy()
     }
 
     @Deprecated("Deprecated in Java")
